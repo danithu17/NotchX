@@ -15,7 +15,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64
 WizardStyle=modern
-SetupIconFile=src\Notchify\Assets\NotchX.ico
+SetupIconFile=..\src\Notchify\Assets\NotchX.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 OutputDir=installer-out
 OutputBaseFilename=NotchX-Setup
@@ -28,7 +28,7 @@ RestartApplications=no
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
 [Files]
-Source: "publish\win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\publish\win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\NotchX"; Filename: "{app}\{#AppExeName}"
