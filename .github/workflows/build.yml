@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:
 
 # Needed to publish a GitHub Release when a v* tag is pushed.
 permissions:
@@ -46,3 +47,4 @@ jobs:
           Compress-Archive publish/win-x64/* NotchX-win-x64.zip
           Compress-Archive publish/win-arm64/* NotchX-win-arm64.zip
           gh release create $env:GITHUB_REF_NAME NotchX-win-x64.zip NotchX-win-arm64.zip --generate-notes
+
