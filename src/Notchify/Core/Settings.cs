@@ -383,6 +383,7 @@ public static class SettingsStore
         if (string.IsNullOrEmpty(Current.Developer.Token))
             Current.Developer.Token = Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
         MigrateHome(Current.Behavior);
+        MigrateHomeLayout(Current);
         SaveNow();
     }
 
@@ -401,6 +402,21 @@ public static class SettingsStore
         if (Math.Abs(a.TintOpacity - 0.55) < 0.001) a.TintOpacity = 0.46;
         if (Math.Abs(a.GlassIntensity - 0.6) < 0.001) a.GlassIntensity = 0.72;
         settings.SettingsVersion = 1;
+    }
+
+    /// <summary>Combine untouched default sliders into one calmer Home control card.</summary>
+    private static void MigrateHomeLayout(AppSettings settings)
+    {
+        if (settings.SettingsVersion >= 2) return;
+        var cards = settings.Behavior.HomeCards;
+        var isOriginalDefault = cards.Count == 5
+            && cards[0] is { Type: "clock", Cols: 3, Rows: 2 }
+            && cards[1] is { Type: "nowplaying", Cols: 4, Rows: 2 }
+            && cards[2] is { Type: "volume", Cols: 3, Rows: 1 }
+            && cards[3] is { Type: "brightness", Cols: 3, Rows: 1 }
+            && cards[4] is { Type: "bluetooth", Cols: 2, Rows: 2 };
+        if (isOriginalDefault) settings.Behavior.HomeCards = DefaultHomeCards();
+        settings.SettingsVersion = 2;
     }
 
     public static void NotifyChanged()
@@ -445,8 +461,7 @@ public static class SettingsStore
     {
         new() { Type = "clock", Cols = 3, Rows = 2 },
         new() { Type = "nowplaying", Cols = 4, Rows = 2 },
-        new() { Type = "volume", Cols = 3, Rows = 1 },
-        new() { Type = "brightness", Cols = 3, Rows = 1 },
+        new() { Type = "controls", Cols = 3, Rows = 2 },
         new() { Type = "bluetooth", Cols = 2, Rows = 2 },
     };
 }
