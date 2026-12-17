@@ -29,6 +29,13 @@ jobs:
         with:
           name: NotchX-EXE
           path: publish/
+      - name: Create Windows installer
+        shell: pwsh
+        run: ./packaging/build-installer.ps1
+      - uses: actions/upload-artifact@v5
+        with:
+          name: NotchX-Setup
+          path: installer-out/*.exe
       # Microsoft Store package (unsigned: the Store signs it on upload). Kept as a build artifact,
       # not a release download, because an unsigned .msix can't be installed outside the Store.
       - name: Store package (MSIX)
@@ -46,5 +53,4 @@ jobs:
         run: |
           Compress-Archive publish/win-x64/* NotchX-win-x64.zip
           Compress-Archive publish/win-arm64/* NotchX-win-arm64.zip
-          gh release create $env:GITHUB_REF_NAME NotchX-win-x64.zip NotchX-win-arm64.zip --generate-notes
-
+          gh release create $env:GITHUB_REF_NAME NotchX-win-x64.zip NotchX-win-arm64.zip installer-out/*.exe --generate-notes
