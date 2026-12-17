@@ -12,14 +12,14 @@ using static Notchify.Views.ViewKit;
 namespace Notchify.Views;
 
 /// <summary>
-/// Home: cards on a 12-column grid, in the user's order and sizes (settings.json → Behavior.HomeCards).
+/// Home: cards on a 12-column grid, in the user's order and sizes (settings.json â†’ Behavior.HomeCards).
 /// Two rows fill the open notch; more rows scroll. In edit-layout mode every card gets a frame to drag,
 /// move, resize or remove it, and an "Add a card" tile opens the gallery.
 /// </summary>
 public partial class HomeView : UserControl
 {
     private const string DragFormat = "notchify/card";
-    private const double Gap = 10;
+    private const double Gap = 12;
 
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _bluetooth = new() { Interval = TimeSpan.FromSeconds(20) };
@@ -157,7 +157,7 @@ public partial class HomeView : UserControl
         Tick();
     }
 
-    /// <summary>Grid units → pixels. Two rows fill the visible height; columns split the width twelve ways.</summary>
+    /// <summary>Grid units â†’ pixels. Two rows fill the visible height; columns split the width twelve ways.</summary>
     private void Position()
     {
         var width = Scroller.ActualWidth;
@@ -181,7 +181,7 @@ public partial class HomeView : UserControl
 
     /// <summary>
     /// Cards have their own little lists. The wheel scrolls such a list while it can, and the Home page
-    /// otherwise — instead of an empty list swallowing the wheel.
+    /// otherwise â€” instead of an empty list swallowing the wheel.
     /// </summary>
     private void Scroller_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
@@ -233,7 +233,7 @@ public partial class HomeView : UserControl
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 VerticalContentAlignment = VerticalAlignment.Stretch,
                 Padding = new Thickness(8, 6, 8, 6),
-                ToolTip = $"Add {info.Name} ({info.Cols}×{info.Rows})",
+                ToolTip = $"Add {info.Name} ({info.Cols}Ã—{info.Rows})",
                 Content = Columns((Icon(info.Glyph, 16), Px(28)), (new StackPanel { Children = { Text(info.Name, "Title", 12), desc } }, Star())),
             };
             tile.Click += (_, _) =>
@@ -278,7 +278,7 @@ public partial class HomeView : UserControl
         var title = Text(info.Name, "Title", 11);
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         title.VerticalAlignment = VerticalAlignment.Center;
-        var size = Text($"{card.Cols}×{card.Rows}", "Caption", 10);
+        var size = Text($"{card.Cols}Ã—{card.Rows}", "Caption", 10);
         size.VerticalAlignment = VerticalAlignment.Center;
         size.Margin = new Thickness(6, 0, 0, 0);
         var remove = B(Glyphs.Close, "Remove from Home", () => LayoutEditor.Remove(type));
@@ -299,9 +299,9 @@ public partial class HomeView : UserControl
                 Row(B(Glyphs.Left, "Move earlier", () => LayoutEditor.Move(type, -1)),
                     B(Glyphs.Move, "Drag to swap with another card", () => { }),
                     B(Glyphs.Right, "Move later", () => LayoutEditor.Move(type, 1))),
-                Row(T("W−", "Narrower", () => LayoutEditor.Resize(type, card.Cols - 1, card.Rows), card.Cols > info.MinCols),
+                Row(T("Wâˆ’", "Narrower", () => LayoutEditor.Resize(type, card.Cols - 1, card.Rows), card.Cols > info.MinCols),
                     T("W+", "Wider", () => LayoutEditor.Resize(type, card.Cols + 1, card.Rows), card.Cols < LayoutEditor.GridColumns),
-                    T("H−", "Shorter", () => LayoutEditor.Resize(type, card.Cols, card.Rows - 1), card.Rows > info.MinRows),
+                    T("Hâˆ’", "Shorter", () => LayoutEditor.Resize(type, card.Cols, card.Rows - 1), card.Rows > info.MinRows),
                     T("H+", "Taller", () => LayoutEditor.Resize(type, card.Cols, card.Rows + 1), card.Rows < LayoutEditor.MaxRows)),
             },
         };
@@ -412,3 +412,4 @@ public partial class HomeView : UserControl
     private void BtSettings_Click(object sender, RoutedEventArgs e) => BluetoothService.OpenBluetoothSettings();
     private void BtRefresh_Click(object sender, RoutedEventArgs e) => _ = Notch.Bluetooth.RefreshPairedAsync();
 }
+
