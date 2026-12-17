@@ -175,7 +175,7 @@ public sealed class SettingsWindow : Window
         return wrap;
     }
 
-    /// <summary>Jump to a page by name ("Home", "Screen Capture", …).</summary>
+    /// <summary>Jump to a page by name ("Home", "Screen Capture", â€¦).</summary>
     public void Navigate(string key)
     {
         var item = _nav.Items.OfType<ListBoxItem>().FirstOrDefault(i => (string)i.Tag == key);
@@ -396,7 +396,7 @@ public sealed class SettingsWindow : Window
 
         var gradientRows = Page(
             ColorPick("Second colour", () => a.GradientColor, v => a.GradientColor = v, PreviewExpanded),
-            Slide("Direction (°)", 0, 360, () => a.GradientAngle, v => a.GradientAngle = v, after: PreviewExpanded, hint: "0 = left to right, 90 = top to bottom"));
+            Slide("Direction (Â°)", 0, 360, () => a.GradientAngle, v => a.GradientAngle = v, after: PreviewExpanded, hint: "0 = left to right, 90 = top to bottom"));
         var imagePath = Text(string.IsNullOrEmpty(a.BackgroundImage) ? "No picture chosen" : System.IO.Path.GetFileName(a.BackgroundImage), "Caption");
         imagePath.VerticalAlignment = VerticalAlignment.Center;
         imagePath.Margin = new Thickness(8, 0, 0, 0);
@@ -406,7 +406,7 @@ public sealed class SettingsWindow : Window
                 Orientation = Orientation.Horizontal,
                 Children =
                 {
-                    Chip("Choose…", (_, _) =>
+                    Chip("Chooseâ€¦", (_, _) =>
                     {
                         var dlg = new OpenFileDialog { Filter = "Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp;*.tif;*.tiff|All files|*.*" };
                         if (dlg.ShowDialog(this) != true) return;
@@ -425,24 +425,25 @@ public sealed class SettingsWindow : Window
         }
         SyncBackgroundRows();
 
-        var glassNote = Note("Windows transparency effects are off (Settings › Personalisation › Colours), so the notch uses a solid fill.");
+        var glassNote = Note("Windows transparency effects are off (Settings â€º Personalisation â€º Colours), so the notch uses a solid fill.");
         glassNote.Visibility = GlassBackdrop.SystemAllowsBlur ? Visibility.Collapsed : Visibility.Visible;
 
         return Page(
             Header("Theme", "One click sets the background, gradient and accent together. Fine-tune them further down."),
             ThemeSwatches(() => { PreviewExpanded(); RefreshPage(); }),
-            Header("Size & shape", "Drag the sliders — the notch updates live."),
-            Choice("Style", new[] { "Notch", "Pill" }, () => a.Style, v => a.Style = v, hint: "Notch hugs the top edge; Pill floats with round corners"),
+            Header("Dynamic Island", "A floating capsule expands into your tools when you hover or click."),
+            Choice("Style", new[] { ("Dynamic Island (floating capsule)", "Pill"), ("Mac notch (attached to the top edge)", "Notch") },
+                () => a.Style, v => a.Style = v, hint: "Switch the shape any time; the preview updates live."),
             Slide("Collapsed width (length)", 100, 400, () => a.CollapsedWidth, v => a.CollapsedWidth = v),
             Slide("Collapsed height", 20, 48, () => a.CollapsedHeight, v => a.CollapsedHeight = v),
             Slide("Open width", 460, 1400, () => a.ExpandedWidth, v => a.ExpandedWidth = v, after: PreviewExpanded),
             Slide("Open height", 180, 700, () => a.ExpandedHeight, v => a.ExpandedHeight = v, after: PreviewExpanded, hint: "Taller = bigger Home cards"),
             Slide("Corner radius", 0, 40, () => a.CornerRadius, v => a.CornerRadius = v, after: PreviewExpanded),
             Header("Text size"),
-            Slide("Text & controls", 0.8, 1.4, () => a.UiScale, v => a.UiScale = v, "0.00×", PreviewExpanded, "Scales everything inside the notch — raise the open height if it gets cramped"),
+            Slide("Text & controls", 0.8, 1.4, () => a.UiScale, v => a.UiScale = v, "0.00Ã—", PreviewExpanded, "Scales everything inside the notch â€” raise the open height if it gets cramped"),
             Choice("Tab labels", new[] { ("Always", "Always"), ("Only on the open tab", "Selected"), ("Never (icons only)", "Never") },
                 () => a.TabLabels, v => a.TabLabels = v, PreviewExpanded, "Names under the tab icons"),
-            Choice("Tabs that don't fit", new[] { ("Show them on a second row", "Wrap"), ("Put them in a More ▾ menu", "Menu") },
+            Choice("Tabs that don't fit", new[] { ("Show them on a second row", "Wrap"), ("Put them in a More â–¾ menu", "Menu") },
                 () => a.TabOverflow, v => a.TabOverflow = v, PreviewExpanded, "A second row makes the open notch taller so the page keeps its space"),
             TabTintSection(PreviewExpanded),
             ClockSection(PreviewExpanded),
@@ -460,7 +461,7 @@ public sealed class SettingsWindow : Window
             imageRows,
             Header("Motion"),
             Toggle("Animations", () => a.AnimationsEnabled, v => a.AnimationsEnabled = v),
-            Slide("Animation speed", 0.25, 3, () => a.AnimationSpeed, v => a.AnimationSpeed = v, "0.00×"));
+            Slide("Animation speed", 0.25, 3, () => a.AnimationSpeed, v => a.AnimationSpeed = v, "0.00Ã—"));
     }
 
     // ---------------- Features ----------------
@@ -477,7 +478,7 @@ public sealed class SettingsWindow : Window
                 var module = m;
                 var desc = Text(m.Description, "Caption");
                 desc.TextWrapping = TextWrapping.Wrap;
-                var info = new StackPanel { Children = { Text(m.Title + (m.HasTab ? "" : "  · background"), "Body"), desc } };
+                var info = new StackPanel { Children = { Text(m.Title + (m.HasTab ? "" : "  Â· background"), "Body"), desc } };
                 var sw = new CheckBox { Style = S("Switch"), IsChecked = Notch.Modules.IsEnabled(m), VerticalAlignment = VerticalAlignment.Center };
                 sw.Click += (_, _) => { Notch.Modules.SetEnabled(module.Id, sw.IsChecked == true); Render(); };
                 var row = Columns((Icon(m.Glyph, 16), Px(34)), (info, Star()), (sw, Px(52)));
@@ -495,7 +496,7 @@ public sealed class SettingsWindow : Window
         var b = S.Behavior;
         var openOn = Notch.Modules.Tabs.Select(t => (t.Title, t.Id))
             .Append(("Last used tab", "last"))
-            .Append(("Smart — music while playing, timer while running, else Home", "smart"))
+            .Append(("Smart â€” music while playing, timer while running, else Home", "smart"))
             .ToArray();
         return Page(
             Header("Opening", "Also available by right-clicking the notch."),
@@ -538,7 +539,7 @@ public sealed class SettingsWindow : Window
                 var info = LayoutEditor.Info(c.Type)!;
                 UIElement Stepper(string label, int value, int min, int max, Action<int> set)
                 {
-                    var minus = IconButton("", $"Less {label.ToLowerInvariant()}", (_, _) => { set(value - 1); Render(); });
+                    var minus = IconButton("îœ¸", $"Less {label.ToLowerInvariant()}", (_, _) => { set(value - 1); Render(); });
                     var plus = IconButton(Glyphs.Add, $"More {label.ToLowerInvariant()}", (_, _) => { set(value + 1); Render(); });
                     minus.IsEnabled = value > min; minus.Opacity = value > min ? 1 : 0.35;
                     plus.IsEnabled = value < max; plus.Opacity = value < max ? 1 : 0.35;
@@ -571,7 +572,7 @@ public sealed class SettingsWindow : Window
                     Style = S("ChipButton"), Width = 214, Height = 62, Margin = new Thickness(0, 0, 8, 8),
                     HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,
                     Padding = new Thickness(10, 6, 10, 6),
-                    Content = Columns((Icon(info.Glyph, 16), Px(28)), (new StackPanel { Children = { Text($"{info.Name}  ·  {info.Cols}×{info.Rows}", "Title", 12), desc } }, Star())),
+                    Content = Columns((Icon(info.Glyph, 16), Px(28)), (new StackPanel { Children = { Text($"{info.Name}  Â·  {info.Cols}Ã—{info.Rows}", "Title", 12), desc } }, Star())),
                 };
                 tile.Click += (_, _) => { LayoutEditor.Add(type); Render(); };
                 gallery.Children.Add(tile);
@@ -644,7 +645,7 @@ public sealed class SettingsWindow : Window
                 Background = (Brush)Application.Current.FindResource("PanelBrush"),
                 BorderBrush = (Brush)Application.Current.FindResource("DividerBrush"),
                 BorderThickness = new Thickness(1),
-                Child = Text("scroll ↓", "Caption", 10),
+                Child = Text("scroll â†“", "Caption", 10),
             };
             // Just past the right edge, at the end of the line, so it never covers a card.
             tag.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -664,7 +665,7 @@ public sealed class SettingsWindow : Window
         void Render()
         {
             stack.Children.Clear();
-            stack.Children.Add(Note("Show or hide tabs and set their order (Ctrl+1–9 follows it). A hidden tab's feature keeps running — e.g. music still shows on the pill. You can also drag tabs in the notch: click ✎ in its header."));
+            stack.Children.Add(Note("Show or hide tabs and set their order (Ctrl+1â€“9 follows it). A hidden tab's feature keeps running â€” e.g. music still shows on the pill. You can also drag tabs in the notch: click âœŽ in its header."));
             stack.Children.Add(Buttons(Chip("Arrange in the notch", (_, _) => { Notch.Shell.Expand(); LayoutEditor.IsEditing = true; }, Glyphs.Edit, accent: true)));
             foreach (var m in Notch.Modules.TabCandidates)
             {
@@ -682,7 +683,7 @@ public sealed class SettingsWindow : Window
                 card.Opacity = shown ? 1 : 0.6;
                 stack.Children.Add(card);
             }
-            stack.Children.Add(Note("Features that are switched off (Settings › Features) don't appear here."));
+            stack.Children.Add(Note("Features that are switched off (Settings â€º Features) don't appear here."));
         }
         Render();
         return stack;
@@ -712,8 +713,8 @@ public sealed class SettingsWindow : Window
             Toggle("Stay quiet during Do Not Disturb", () => n.RespectDoNotDisturb, v => n.RespectDoNotDisturb = v),
             Slide("Show for", 2, 20, () => n.Seconds, v => n.Seconds = v, "0 s"),
             Field("Muted apps", () => string.Join(", ", n.MutedApps), v => n.MutedApps = v.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList(),
-                "Comma-separated, as Windows names them. Or right-click a notification › Mute."),
-            Note("Windows still shows its own pop-up too. To see notifications only in the notch, turn off banners per app in Windows Settings › System › Notifications."),
+                "Comma-separated, as Windows names them. Or right-click a notification â€º Mute."),
+            Note("Windows still shows its own pop-up too. To see notifications only in the notch, turn off banners per app in Windows Settings â€º System â€º Notifications."),
 
             Header("System HUDs", "What appears in the notch when you change volume or brightness."),
             Toggle("Volume HUD", () => h.VolumeHud, v => h.VolumeHud = v),
@@ -721,7 +722,7 @@ public sealed class SettingsWindow : Window
                 $"{AppInfo.Name} handles the volume keys itself so the stock overlay never appears"),
             Toggle("Brightness HUD", () => h.BrightnessHud, v => h.BrightnessHud = v),
             Choice("HUD style", new[] { "Island", "EdgeBar", "Gauge" }, () => h.HudStyle, v => h.HudStyle = v, hint: "Island in the notch, a bar on the screen edge, or a circular gauge"),
-            Slide("HUD size", 0.7, 1.6, () => h.HudScale, v => h.HudScale = v, "0.00×"),
+            Slide("HUD size", 0.7, 1.6, () => h.HudScale, v => h.HudScale = v, "0.00Ã—"),
             Toggle("Caps Lock HUD", () => h.CapsLockHud, v => h.CapsLockHud = v, Restart),
             Toggle("Keystroke HUD (for presenting)", () => h.KeystrokeHud, v => h.KeystrokeHud = v, Restart, "Password fields are never shown"),
             Header("Alerts"),
@@ -764,7 +765,7 @@ public sealed class SettingsWindow : Window
             list.Children.Clear();
             if (w.Places.Count == 0)
             {
-                list.Children.Add(Note("No places yet — NotchX uses Windows location for the weather. Search below to add one."));
+                list.Children.Add(Note("No places yet â€” NotchX uses Windows location for the weather. Search below to add one."));
                 return;
             }
             for (var i = 0; i < w.Places.Count; i++)
@@ -809,7 +810,7 @@ public sealed class SettingsWindow : Window
         RenderPlaces();
 
         // ----- search with suggestions as you type -----
-        var search = new TextBox { Tag = "Search for a city… (e.g. Calgary, Mumbai, London)" };
+        var search = new TextBox { Tag = "Search for a cityâ€¦ (e.g. Calgary, Mumbai, London)" };
         var results = new ListBox { MaxHeight = 240, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 6, 0, 0) };
         var status = Text("", "Caption");
         status.Margin = new Thickness(2, 4, 0, 0);
@@ -838,7 +839,7 @@ public sealed class SettingsWindow : Window
             pending = new CancellationTokenSource();
             try
             {
-                status.Text = "Searching…";
+                status.Text = "Searchingâ€¦";
                 var found = await WeatherService.SearchPlacesAsync(query, pending.Token);
                 if (search.Text.Trim() != query) return; // typed more in the meantime
                 results.Items.Clear();
@@ -855,16 +856,16 @@ public sealed class SettingsWindow : Window
                     results.Items.Add(item);
                 }
                 results.Visibility = found.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-                status.Text = found.Count > 0 ? "Pick a city to add it." : $"No cities match “{query}”.";
+                status.Text = found.Count > 0 ? "Pick a city to add it." : $"No cities match â€œ{query}â€.";
             }
             catch (OperationCanceledException) { }
             catch (Exception ex)
             {
-                status.Text = "Couldn't search — are you online?";
+                status.Text = "Couldn't search â€” are you online?";
                 Log.Info("city search: " + ex.Message);
             }
         };
-        // Enter adds the top match; ↓ moves into the list.
+        // Enter adds the top match; â†“ moves into the list.
         search.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter && results.Items.Count > 0 && results.Items[0] is ListBoxItem { Tag: WeatherPlace first }) Add(first);
@@ -872,7 +873,7 @@ public sealed class SettingsWindow : Window
         };
 
         return Page(
-            Note("Weather comes from Open-Meteo — free, no account. What you type in the search below is sent to Open-Meteo to find matching cities."),
+            Note("Weather comes from Open-Meteo â€” free, no account. What you type in the search below is sent to Open-Meteo to find matching cities."),
             Header("Your places", "The first one is your main weather (the Weather and Clock cards). All of them show on the World clocks card."),
             list,
             Header("Add a place"),
@@ -893,12 +894,12 @@ public sealed class SettingsWindow : Window
     {
         var c = S.Calendar;
         return Page(
-            Note("Paste secret iCal (.ics) links, one per line. Google: Settings › your calendar › “Secret address in iCal format”. Outlook: Settings › Calendar › Shared calendars › Publish. iCloud: share as Public Calendar."),
+            Note("Paste secret iCal (.ics) links, one per line. Google: Settings â€º your calendar â€º â€œSecret address in iCal formatâ€. Outlook: Settings â€º Calendar â€º Shared calendars â€º Publish. iCloud: share as Public Calendar."),
             Field("iCal links", () => string.Join("\n", c.IcsUrls), v => c.IcsUrls = v.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
                 after: () => _ = Notch.Calendar.RefreshAsync(), multiline: true),
             Slide("Alert before events (min)", 0, 30, () => c.AlertMinutesBefore, v => c.AlertMinutesBefore = (int)v),
             Slide("Refresh every (min)", 5, 120, () => c.RefreshMinutes, v => c.RefreshMinutes = (int)v),
-            Header("Reminders", "Type them in plain words in the Calendar tab or the Reminders card: “Call Sam tomorrow 9am”, “Standup at 9:30”, “Stretch in 20m”."));
+            Header("Reminders", "Type them in plain words in the Calendar tab or the Reminders card: â€œCall Sam tomorrow 9amâ€, â€œStandup at 9:30â€, â€œStretch in 20mâ€."));
     }
 
     // ---------------- Clipboard ----------------
@@ -948,7 +949,7 @@ public sealed class SettingsWindow : Window
             Slide("Sessions before a long break", 2, 8, () => t.SessionsBeforeLongBreak, v => t.SessionsBeforeLongBreak = (int)v),
             Toggle("Chain sessions automatically", () => t.AutoStartNext, v => t.AutoStartNext = v),
             Toggle("Sound when a session ends", () => t.Sound, v => t.Sound = v),
-            Choice("Timer mascot", new[] { "🐢", "🐇", "🐱", "🦊", "🐧", "🚀", "🍅", "" }, () => t.Mascot, v => t.Mascot = v));
+            Choice("Timer mascot", new[] { "ðŸ¢", "ðŸ‡", "ðŸ±", "ðŸ¦Š", "ðŸ§", "ðŸš€", "ðŸ…", "" }, () => t.Mascot, v => t.Mascot = v));
     }
 
     // ---------------- Screen Capture ----------------
@@ -974,7 +975,7 @@ public sealed class SettingsWindow : Window
                 Orientation = Orientation.Horizontal,
                 Children =
                 {
-                    Chip("Choose…", (_, _) =>
+                    Chip("Chooseâ€¦", (_, _) =>
                     {
                         var dlg = new OpenFolderDialog { Title = "Save screenshots to" };
                         if (dlg.ShowDialog(this) != true) return;
@@ -986,7 +987,7 @@ public sealed class SettingsWindow : Window
                 },
             }),
             Toggle("Show a preview island (drag it into any app)", () => c.ShowPreview, v => c.ShowPreview = v),
-            Field("Shortcut", () => c.Hotkey, v => c.Hotkey = v, "e.g. Ctrl+Shift+X — empty = none"),
+            Field("Shortcut", () => c.Hotkey, v => c.Hotkey = v, "e.g. Ctrl+Shift+X â€” empty = none"),
             Header("Windows screenshots"),
             Toggle("Put Win+PrtScn / Snipping Tool saves on the Shelf", () => S.Huds.ScreenshotShelf, v => S.Huds.ScreenshotShelf = v, () => Notch.Modules.Restart("filealerts")));
     }
@@ -1003,11 +1004,11 @@ public sealed class SettingsWindow : Window
             : lo != null ? "LibreOffice found."
             : "No converter found. " + DocumentService.InstallHint;
         return Page(
-            Note("The Documents tab converts Word ⇄ PDF and edits PDFs. Conversions run on this PC with Microsoft Word or the free LibreOffice; PDF editing is built in."),
+            Note("The Documents tab converts Word â‡„ PDF and edits PDFs. Conversions run on this PC with Microsoft Word or the free LibreOffice; PDF editing is built in."),
             Header("Converter", found),
             Choice("Convert with", new[] { ("Automatic (Word if installed, else LibreOffice)", "Auto"), ("Microsoft Word", "Word"), ("LibreOffice", "LibreOffice") },
-                () => d.Converter, v => d.Converter = v, hint: "Word gives the best PDF → Word results"),
-            Field("LibreOffice program", () => d.LibreOfficePath, v => d.LibreOfficePath = v, "Path to soffice.exe — leave empty to find it automatically"),
+                () => d.Converter, v => d.Converter = v, hint: "Word gives the best PDF â†’ Word results"),
+            Field("LibreOffice program", () => d.LibreOfficePath, v => d.LibreOfficePath = v, "Path to soffice.exe â€” leave empty to find it automatically"),
             lo == null && !word
                 ? Buttons(Chip("Get LibreOffice (free)", (_, _) => Ui.OpenUrl("https://www.libreoffice.org/download/download-libreoffice/"), Glyphs.Download, accent: true))
                 : new Border(),
@@ -1026,7 +1027,7 @@ public sealed class SettingsWindow : Window
         var token = new PasswordBox { Password = Secrets.Unprotect(ai.CopilotTokenProtected) };
         token.LostFocus += (_, _) => { ai.CopilotTokenProtected = Secrets.Protect(token.Password); Changed(() => _ = Notch.AiUsage.RefreshAsync()); };
         return Page(
-            Note("Claude Code and Codex are read from local logs — nothing leaves your PC."),
+            Note("Claude Code and Codex are read from local logs â€” nothing leaves your PC."),
             Field("Sections (order)", () => string.Join(", ", ai.Sections), v => ai.Sections = v.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
                 "Any of: claude, codex, copilot, cursor"),
             Field("Claude projects folder", () => ai.ClaudeDir, v => ai.ClaudeDir = v, "Default: %USERPROFILE%\\.claude\\projects"),
@@ -1034,7 +1035,7 @@ public sealed class SettingsWindow : Window
             Slide("Claude 5-hour token budget (millions)", 0, 200, () => ai.ClaudeWindowTokenBudget / 1_000_000.0, v => ai.ClaudeWindowTokenBudget = (long)(v * 1_000_000), "0.#",
                 hint: "Used for the progress ring and alerts. 0 = don't track."),
             Slide("Alert when a window reaches", 50, 100, () => ai.AlertAtPercent, v => ai.AlertAtPercent = (int)v, "0'%'"),
-            Header("Closed notch", "A small chip like “Claude 42%” — green, orange at the alert level, red at the limit. Hover it for reset times; click to open AI Usage."),
+            Header("Closed notch", "A small chip like â€œClaude 42%â€ â€” green, orange at the alert level, red at the limit. Hover it for reset times; click to open AI Usage."),
             Toggle("Show usage in the closed notch", () => ai.ShowInNotch, v => ai.ShowInNotch = v),
             Indented(Page(Notch.AiUsage.ChipProviders.Select(p => Toggle(p.Name, () => ai.NotchProviders.Contains(p.Id), v =>
             {
@@ -1042,7 +1043,7 @@ public sealed class SettingsWindow : Window
                 if (v) ai.NotchProviders.Add(p.Id);
             }, tip: p.Available ? null : $"{p.Name} isn't set up on this PC yet, so its chip stays hidden")).ToArray())),
             Row("GitHub token (Copilot)", token, "Stored encrypted with Windows DPAPI"),
-            Header("Prices", "Per-million-token prices used for cost estimates live in settings.json → AiUsage.Prices."));
+            Header("Prices", "Per-million-token prices used for cost estimates live in settings.json â†’ AiUsage.Prices."));
     }
 
     // ---------------- Terminal ----------------
@@ -1051,7 +1052,7 @@ public sealed class SettingsWindow : Window
     {
         var b = S.Behavior;
         return Page(
-            Note("Opens Windows Terminal from the notch (Tools tab, or “terminal” in the command palette). While it's open a Terminal chip shows on the pill."),
+            Note("Opens Windows Terminal from the notch (Tools tab, or â€œterminalâ€ in the command palette). While it's open a Terminal chip shows on the pill."),
             Choice("Open as", new[] { ("Drop-down from the top edge", "Dropdown"), ("Normal window", "Window") }, () => b.TerminalStyle, v => b.TerminalStyle = v,
                 hint: "A normal window has the usual minimise and close buttons"),
             Buttons(
@@ -1098,18 +1099,18 @@ public sealed class SettingsWindow : Window
         var a = S.Appearance;
         var screens = System.Windows.Forms.Screen.AllScreens;
         var options = new[] { ("Main display", "-1") }
-            .Concat(screens.Select((s, i) => ($"Display {i + 1} — {s.Bounds.Width}×{s.Bounds.Height}{(s.Primary ? " (main)" : "")}", i.ToString())))
+            .Concat(screens.Select((s, i) => ($"Display {i + 1} â€” {s.Bounds.Width}Ã—{s.Bounds.Height}{(s.Primary ? " (main)" : "")}", i.ToString())))
             .ToArray();
         var list = new StackPanel();
         foreach (var (s, i) in screens.Select((s, i) => (s, i)))
-            list.Children.Add(Text($"Display {i + 1}: {s.Bounds.Width}×{s.Bounds.Height} at ({s.Bounds.Left}, {s.Bounds.Top}){(s.Primary ? " · main" : "")}", "Caption"));
+            list.Children.Add(Text($"Display {i + 1}: {s.Bounds.Width}Ã—{s.Bounds.Height} at ({s.Bounds.Left}, {s.Bounds.Top}){(s.Primary ? " Â· main" : "")}", "Caption"));
         return Page(
             Header("Where the notch lives"),
             Choice("Display", options, () => a.DisplayIndex.ToString(), v => a.DisplayIndex = int.Parse(v)),
             list,
             Slide("Offset from top", 0, 60, () => a.TopOffset, v => a.TopOffset = v, hint: "Push the pill below a taskbar or bezel"),
             Toggle("Hide the pill while an app is fullscreen", () => S.Behavior.HideInFullscreen, v => S.Behavior.HideInFullscreen = v),
-            Header("Brightness", Notch.Brightness.HasInternalPanel ? "Built-in screen found." : Notch.Brightness.HasExternal ? "Your monitor answers over DDC/CI." : "No adjustable display found — turn on DDC/CI in your monitor's on-screen menu."),
+            Header("Brightness", Notch.Brightness.HasInternalPanel ? "Built-in screen found." : Notch.Brightness.HasExternal ? "Your monitor answers over DDC/CI." : "No adjustable display found â€” turn on DDC/CI in your monitor's on-screen menu."),
             Toggle("Also control external monitors over DDC/CI", () => S.Huds.ExternalMonitorBrightness, v => S.Huds.ExternalMonitorBrightness = v,
                 tip: "Desktops without a built-in screen always use DDC/CI"),
             Buttons(Chip("Windows display settings", (_, _) => Ui.OpenUrl("ms-settings:display"), Glyphs.Monitor)));
@@ -1122,7 +1123,7 @@ public sealed class SettingsWindow : Window
         var h = S.Huds;
         var b = Notch.Battery;
         return Page(
-            Header(b.HasBattery ? $"Battery {b.Percent}% · {(b.Charging ? "charging" : b.PluggedIn ? "plugged in" : "on battery")}" : "This PC has no battery",
+            Header(b.HasBattery ? $"Battery {b.Percent}% Â· {(b.Charging ? "charging" : b.PluggedIn ? "plugged in" : "on battery")}" : "This PC has no battery",
                 b.HasBattery ? null : "These settings matter on laptops. Your Bluetooth devices' batteries show in the Battery and Bluetooth cards."),
             Toggle("Charging / unplugged islands", () => h.BatteryHud, v => h.BatteryHud = v),
             Slide("Full-charge alert at", 80, 100, () => h.FullChargeLevel, v => h.FullChargeLevel = (int)v, "0'%'"),
@@ -1154,11 +1155,11 @@ public sealed class SettingsWindow : Window
     {
         var k = S.KeepAwake;
         var status = Text("", "Title", 14);
-        void Update() => status.Text = Notch.KeepAwake.IsActive ? $"Caffeine is on — {Notch.KeepAwake.Label.ToLowerInvariant()}" : "Caffeine is off";
+        void Update() => status.Text = Notch.KeepAwake.IsActive ? $"Caffeine is on â€” {Notch.KeepAwake.Label.ToLowerInvariant()}" : "Caffeine is off";
         Update();
         Notch.KeepAwake.PropertyChanged += (_, _) => Update();
         return Page(
-            Note("Keeps your PC (and screen) awake — for downloads, presentations or long builds."),
+            Note("Keeps your PC (and screen) awake â€” for downloads, presentations or long builds."),
             status,
             Buttons(
                 Chip("On", (_, _) => Notch.KeepAwake.Enable(null), Glyphs.Bolt, accent: true),
@@ -1210,13 +1211,13 @@ public sealed class SettingsWindow : Window
         var api = Notch.DeveloperApi.IsRunning;
         return Page(
             Note($"{AppInfo.Name} is a normal desktop app: it only asks Windows for what a feature needs, and nothing leaves your PC unless you turn it on (weather, lyrics, Copilot usage)."),
-            Status("Camera", cam, camOk, "ms-settings:privacy-webcam", "Camera card and Cuely's mirror. “Let desktop apps access your camera” must be on."),
+            Status("Camera", cam, camOk, "ms-settings:privacy-webcam", "Camera card and Cuely's mirror. â€œLet desktop apps access your cameraâ€ must be on."),
             Status("Microphone", mic, micOk, "ms-settings:privacy-microphone", "Only used to show which apps are using the mic; the mute button works either way."),
-            Status("Location", loc, locOk, "ms-settings:privacy-location", "Weather without a city set. Setting a city in Settings › Weather avoids this."),
+            Status("Location", loc, locOk, "ms-settings:privacy-location", "Weather without a city set. Setting a city in Settings â€º Weather avoids this."),
             Status("Bluetooth", "Windows settings", true, "ms-settings:bluetooth", "Device list and battery levels; AirPods popup scans nearby Bluetooth LE when turned on."),
             Status("Start with Windows", S.Behavior.StartWithWindows ? "On" : "Off", S.Behavior.StartWithWindows, "ms-settings:startupapps"),
-            Status("Hidden from screen capture", S.Behavior.HideFromScreenCapture ? "Hidden" : "Visible", true, null, "Settings › Behaviour"),
-            Status("Local developer API", api ? "Listening on 127.0.0.1" : "Off", true, null, "Settings › Developer"));
+            Status("Hidden from screen capture", S.Behavior.HideFromScreenCapture ? "Hidden" : "Visible", true, null, "Settings â€º Behaviour"),
+            Status("Local developer API", api ? "Listening on 127.0.0.1" : "Off", true, null, "Settings â€º Developer"));
     }
 
     // ---------------- Developer ----------------
@@ -1242,7 +1243,7 @@ public sealed class SettingsWindow : Window
                     Changed();
                 }, Glyphs.Refresh))),
             tokenText,
-            Header("Agents", $"Claude Code calls {AppInfo.Name} directly via “http” hooks. Paste the config below into ~/.claude/settings.json."),
+            Header("Agents", $"Claude Code calls {AppInfo.Name} directly via â€œhttpâ€ hooks. Paste the config below into ~/.claude/settings.json."),
             Toggle("Approve / deny Claude Code permission prompts from the notch", () => d.AgentApprovals, v => d.AgentApprovals = v),
             Toggle("Show agent turns and per-turn cost", () => d.AgentActivity, v => d.AgentActivity = v),
             Buttons(
@@ -1280,8 +1281,8 @@ public sealed class SettingsWindow : Window
                 Chip("Project page", (_, _) => Ui.OpenUrl(AppInfo.RepoUrl), Glyphs.Globe),
                 Chip("Open data folder", (_, _) => Ui.OpenUrl(Paths.Root), Glyphs.Folder),
                 Chip("View log", (_, _) => Ui.OpenUrl(Log.FilePath), Glyphs.Document)),
-            Header("Credits", "Lyrics by LRCLIB · Weather by Open-Meteo · Audio via NAudio. Inspired by Notchy for macOS."),
-            Note($"© 2026 {AppInfo.Developer}."));
+            Header("Credits", "Lyrics by LRCLIB Â· Weather by Open-Meteo Â· Audio via NAudio. Inspired by Notchy for macOS."),
+            Note($"Â© 2026 {AppInfo.Developer}."));
     }
 
     // ---------------- Quit ----------------
@@ -1289,9 +1290,10 @@ public sealed class SettingsWindow : Window
     private UIElement Quit()
     {
         return Page(
-            Note($"Quitting removes the notch until you start {AppInfo.Name} again (from the Start menu, or automatically at sign-in if “Start with Windows” is on)."),
+            Note($"Quitting removes the notch until you start {AppInfo.Name} again (from the Start menu, or automatically at sign-in if â€œStart with Windowsâ€ is on)."),
             Buttons(
                 Chip($"Quit {AppInfo.Name}", (_, _) => Application.Current.Shutdown(), Glyphs.Close, accent: true),
                 Chip($"Restart {AppInfo.Name}", (_, _) => App.Restart(), Glyphs.Refresh)));
     }
 }
+
