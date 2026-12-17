@@ -8,6 +8,8 @@ namespace Notchify.Core;
 /// </summary>
 public sealed class AppSettings
 {
+    /// <summary>Incremented when defaults receive a one-time visual refresh for existing installs.</summary>
+    public int SettingsVersion { get; set; } = 0;
     public AppearanceSettings Appearance { get; set; } = new();
     public BehaviorSettings Behavior { get; set; } = new();
     public List<ModuleEntry> Modules { get; set; } = new();
@@ -121,16 +123,16 @@ public sealed class AppearanceSettings
     public double CollapsedHeight { get; set; } = 38;
     public double ExpandedWidth { get; set; } = 620;
     public double ExpandedHeight { get; set; } = 300;
-    public double CornerRadius { get; set; } = 18;
+    public double CornerRadius { get; set; } = 22;
     public double TopOffset { get; set; } = 8;
     public string AccentColor { get; set; } = "#FF0A84FF";
     public string BackgroundColor { get; set; } = "#F2000000";
     /// <summary>Glass sheen intensity, 0 (flat black) to 1.</summary>
-    public double GlassIntensity { get; set; } = 0.6;
+    public double GlassIntensity { get; set; } = 0.72;
     /// <summary>Blur whatever is behind the open notch (frosted glass). Falls back to a solid fill when Windows transparency effects are off.</summary>
-    public bool Glass { get; set; } = false;
+    public bool Glass { get; set; } = true;
     /// <summary>How much of the background colour covers the blur, 0 (clear glass) to 1 (solid).</summary>
-    public double TintOpacity { get; set; } = 0.55;
+    public double TintOpacity { get; set; } = 0.46;
     /// <summary>Fill of the open notch and islands: "Solid", "Gradient" or "Image". The collapsed pill always uses BackgroundColor.</summary>
     public string BackgroundType { get; set; } = "Solid";
     public string GradientColor { get; set; } = "#FF1C1C3A";
@@ -143,7 +145,7 @@ public sealed class AppearanceSettings
     /// <summary>Text under the tab icons: "Always", "Selected" (only the open tab) or "Never".</summary>
     public string TabLabels { get; set; } = "Always";
     /// <summary>Tabs that don't fit beside the clock: "Wrap" onto more rows (the notch grows to make room) or "Menu" (More â–¾).</summary>
-    public string TabOverflow { get; set; } = "Wrap";
+    public string TabOverflow { get; set; } = "Menu";
     /// <summary>Colour of the selected tab's capsule (also the Settings sidebar). Empty = the accent colour.</summary>
     public string TabTintColor { get; set; } = "";
     /// <summary>How strongly the selected tab is tinted, 0.05 (a whisper) to 1 (solid).</summary>
@@ -377,10 +379,28 @@ public static class SettingsStore
     public static void Load()
     {
         Current = JsonStore.LoadFile<AppSettings>(Paths.SettingsFile);
+        MigrateAppearance(Current);
         if (string.IsNullOrEmpty(Current.Developer.Token))
             Current.Developer.Token = Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
         MigrateHome(Current.Behavior);
         SaveNow();
+    }
+
+    /// <summary>Keep saved preferences, while replacing old untouched defaults with the cleaner island layout.</summary>
+    private static void MigrateAppearance(AppSettings settings)
+    {
+        if (settings.SettingsVersion >= 1) return;
+        var a = settings.Appearance;
+        if (a.Style == "Notch") a.Style = "Pill";
+        if (a.CollapsedWidth == 190) a.CollapsedWidth = 150;
+        if (a.CollapsedHeight == 32) a.CollapsedHeight = 38;
+        if (a.TopOffset == 0) a.TopOffset = 8;
+        if (a.CornerRadius == 18) a.CornerRadius = 22;
+        if (a.TabOverflow == "Wrap") a.TabOverflow = "Menu";
+        if (!a.Glass) a.Glass = true;
+        if (Math.Abs(a.TintOpacity - 0.55) < 0.001) a.TintOpacity = 0.46;
+        if (Math.Abs(a.GlassIntensity - 0.6) < 0.001) a.GlassIntensity = 0.72;
+        settings.SettingsVersion = 1;
     }
 
     public static void NotifyChanged()
