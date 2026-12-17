@@ -39,18 +39,21 @@
 
         <!-- Scene 2: one name field and one focused action. -->
         <Grid x:Name="NameScene" Visibility="Collapsed" Opacity="0">
-            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="360">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="380">
                 <TextBlock Text="What should we call you?" Style="{StaticResource Title}" FontSize="18"
-                           HorizontalAlignment="Center" Margin="0,0,0,16" />
+                           HorizontalAlignment="Center" Margin="0,0,0,18" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name="NameInput" Height="38" FontSize="14" Tag="Your name"
-                             MaxLength="40" TextChanged="NameInput_TextChanged" PreviewKeyDown="NameInput_PreviewKeyDown" />
+                             Padding="12,7" MaxLength="40" SpellCheck.IsEnabled="False"
+                             InputMethod.IsInputMethodEnabled="False" ContextMenu="{x:Null}"
+                             TextChanged="NameInput_TextChanged" PreviewKeyDown="NameInput_PreviewKeyDown" />
                     <Button x:Name="ContinueName" Grid.Column="1" Style="{StaticResource AccentButton}"
-                            Content="Continue" Margin="10,0,0,0" Height="36" Visibility="Collapsed"
+                            Content="Continue" Margin="12,0,0,0" Height="36" MinWidth="88"
+                            IsEnabled="False" Visibility="Visible"
                             Click="ContinueName_Click" />
                 </Grid>
             </StackPanel>
@@ -86,7 +89,8 @@
                     <TextBlock.RenderTransform><ScaleTransform ScaleX="0.65" ScaleY="0.65" /></TextBlock.RenderTransform>
                 </TextBlock>
                 <TextBlock x:Name="AllSetText" Style="{StaticResource Title}" FontSize="18"
-                           HorizontalAlignment="Center" Margin="0,4,0,0" />
+                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                           MaxWidth="420" Margin="0,4,0,0" />
             </StackPanel>
         </Grid>
     </Grid>

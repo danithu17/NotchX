@@ -55,11 +55,11 @@ public partial class FirstRunView : UserControl
     }
 
     private void NameInput_TextChanged(object sender, TextChangedEventArgs e) =>
-        ContinueName.Visibility = string.IsNullOrWhiteSpace(NameInput.Text) ? Visibility.Collapsed : Visibility.Visible;
+        ContinueName.IsEnabled = !string.IsNullOrWhiteSpace(NameInput.Text);
 
     private void NameInput_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter || string.IsNullOrWhiteSpace(NameInput.Text)) return;
+        if (e.Key != Key.Enter || !ContinueName.IsEnabled) return;
         e.Handled = true;
         _ = ContinueFromName();
     }
