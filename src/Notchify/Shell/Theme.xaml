@@ -7,18 +7,18 @@
     <SolidColorBrush x:Key="PanelBrush" Color="#F5141416" />
     <!-- Cards are lit from above: a touch brighter at the top, with a hairline edge that catches the light. -->
     <LinearGradientBrush x:Key="CardBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#1BFFFFFF" Offset="0" />
-        <GradientStop Color="#0EFFFFFF" Offset="1" />
+        <GradientStop Color="#24FFFFFF" Offset="0" />
+        <GradientStop Color="#14FFFFFF" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="CardHoverBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#24FFFFFF" Offset="0" />
-        <GradientStop Color="#16FFFFFF" Offset="1" />
+        <GradientStop Color="#30FFFFFF" Offset="0" />
+        <GradientStop Color="#20FFFFFF" Offset="1" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="CardPressedBrush" Color="#2EFFFFFF" />
     <LinearGradientBrush x:Key="CardStrokeBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#36FFFFFF" Offset="0" />
-        <GradientStop Color="#12FFFFFF" Offset="0.5" />
-        <GradientStop Color="#08FFFFFF" Offset="1" />
+        <GradientStop Color="#30FFFFFF" Offset="0" />
+        <GradientStop Color="#18FFFFFF" Offset="0.5" />
+        <GradientStop Color="#10FFFFFF" Offset="1" />
     </LinearGradientBrush>
     <!-- Hover / press veils faded in over a control's own background. -->
     <SolidColorBrush x:Key="HoverVeilBrush" Color="#14FFFFFF" />
@@ -100,8 +100,8 @@
         <Setter Property="Background" Value="{DynamicResource CardBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="17" />
-        <Setter Property="Padding" Value="14" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Padding" Value="16" />
     </Style>
 
     <!-- ============ Buttons ============ -->
