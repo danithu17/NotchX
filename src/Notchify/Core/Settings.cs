@@ -96,7 +96,7 @@ public sealed class SpacesSettings
 {
     /// <summary>Show an island with the desktop's name when switching virtual desktops.</summary>
     public bool ShowIsland { get; set; } = true;
-    /// <summary>Desktops tab: one row per app ("Chrome ×3") instead of one per window.</summary>
+    /// <summary>Desktops tab: one row per app ("Chrome Ã—3") instead of one per window.</summary>
     public bool GroupByApp { get; set; } = false;
 }
 
@@ -115,14 +115,14 @@ public sealed class CuelySettings
 
 public sealed class AppearanceSettings
 {
-    /// <summary>"Notch" hugs the top edge with square top corners; "Pill" floats with fully rounded corners.</summary>
-    public string Style { get; set; } = "Notch";
-    public double CollapsedWidth { get; set; } = 190;
-    public double CollapsedHeight { get; set; } = 32;
+    /// <summary>"Notch" hugs the top edge; "Pill" floats as a rounded Dynamic Island-style capsule.</summary>
+    public string Style { get; set; } = "Pill";
+    public double CollapsedWidth { get; set; } = 150;
+    public double CollapsedHeight { get; set; } = 38;
     public double ExpandedWidth { get; set; } = 620;
     public double ExpandedHeight { get; set; } = 300;
     public double CornerRadius { get; set; } = 18;
-    public double TopOffset { get; set; } = 0;
+    public double TopOffset { get; set; } = 8;
     public string AccentColor { get; set; } = "#FF0A84FF";
     public string BackgroundColor { get; set; } = "#F2000000";
     /// <summary>Glass sheen intensity, 0 (flat black) to 1.</summary>
@@ -138,11 +138,11 @@ public sealed class AppearanceSettings
     public double GradientAngle { get; set; } = 90;
     public string BackgroundImage { get; set; } = "";
     public double BackgroundImageOpacity { get; set; } = 0.5;
-    /// <summary>Scales text and controls inside the notch (0.8–1.4).</summary>
+    /// <summary>Scales text and controls inside the notch (0.8â€“1.4).</summary>
     public double UiScale { get; set; } = 1.0;
     /// <summary>Text under the tab icons: "Always", "Selected" (only the open tab) or "Never".</summary>
     public string TabLabels { get; set; } = "Always";
-    /// <summary>Tabs that don't fit beside the clock: "Wrap" onto more rows (the notch grows to make room) or "Menu" (More ▾).</summary>
+    /// <summary>Tabs that don't fit beside the clock: "Wrap" onto more rows (the notch grows to make room) or "Menu" (More â–¾).</summary>
     public string TabOverflow { get; set; } = "Wrap";
     /// <summary>Colour of the selected tab's capsule (also the Settings sidebar). Empty = the accent colour.</summary>
     public string TabTintColor { get; set; } = "";
@@ -306,7 +306,7 @@ public sealed class TimerSettings
     public int SessionsBeforeLongBreak { get; set; } = 4;
     public bool AutoStartNext { get; set; } = true;
     public bool Sound { get; set; } = true;
-    public string Mascot { get; set; } = "🐢";
+    public string Mascot { get; set; } = "ðŸ¢";
 }
 
 public sealed class CalendarSettings
@@ -431,7 +431,7 @@ public static class SettingsStore
     };
 }
 
-/// <summary>Windows DPAPI wrapper — the Windows counterpart to the macOS Keychain.</summary>
+/// <summary>Windows DPAPI wrapper â€” the Windows counterpart to the macOS Keychain.</summary>
 public static class Secrets
 {
     public static string Protect(string plain)
@@ -452,3 +452,4 @@ public static class Secrets
         catch { return ""; }
     }
 }
+
