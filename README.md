@@ -169,7 +169,7 @@ The GitHub Actions workflow builds self-contained Windows executables for x64 an
 
 1. Open the **Actions** tab in your copy of this repository. If GitHub asks, choose **I understand my workflows, go ahead and enable them** once.
 2. Push a change to `main`, or open **Actions â†’ build â†’ Run workflow** to start a build manually.
-3. Open the finished run and download the **NotchX** artifact. Extract it and run `win-x64/NotchX.exe` on a regular Intel/AMD PC, or `win-arm64/NotchX.exe` on Windows ARM.
+3. Open the finished run and download the **NotchX-EXE** artifact. Extract it and run `win-x64/NotchX.exe` on a regular Intel/AMD PC, or `win-arm64/NotchX.exe` on Windows ARM.
 
 The executable includes the .NET runtime. You can change themes, colors, notch size, tabs, gestures and Home cards in **Settings** without editing code. Developer shortcuts are grouped in **Tools â†’ Developer desk**.
 
