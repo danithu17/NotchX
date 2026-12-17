@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -22,7 +23,7 @@ public sealed class ToolsModule : NotchModule
 
     public static DateTime LastCapture { get; internal set; }
 
-    /// <summary>Region capture; the shot goes to the clipboard (and shelf / folder) per Settings › Screen capture.</summary>
+    /// <summary>Region capture; the shot goes to the clipboard (and shelf / folder) per Settings â€º Screen capture.</summary>
     public static void ScreenCapture() => ScreenCaptureService.Start();
 
     public static void Eyedropper() => new EyedropperSession().Start();
@@ -55,7 +56,7 @@ public sealed class ToolsModule : NotchModule
             var left = ends - DateTime.Now;
             if (left <= TimeSpan.Zero || _lock == null) { timer.Stop(); UnlockKeyboard(); return; }
             island.Progress = left.TotalSeconds / seconds;
-            island.Message = $"Ctrl+Esc to unlock · {left.Seconds + (int)left.TotalMinutes * 60}s";
+            island.Message = $"Ctrl+Esc to unlock Â· {left.Seconds + (int)left.TotalMinutes * 60}s";
         };
         _lock = Notch.Input.Subscribe(k =>
         {
@@ -91,10 +92,26 @@ public sealed class ToolsModule : NotchModule
         }
 
         var grid = new UniformGrid { Columns = 2 };
-        grid.Children.Add(Tile(Glyphs.Color, "Color eyedropper", "Click any pixel — the hex is copied", Eyedropper));
-        grid.Children.Add(Tile(Glyphs.Crop, "Screen capture", "Region → clipboard, OCR and the shelf", ScreenCapture));
+        grid.Children.Add(Tile(Glyphs.Color, "Color eyedropper", "Click any pixel â€” the hex is copied", Eyedropper));
+        grid.Children.Add(Tile(Glyphs.Crop, "Screen capture", "Region â†’ clipboard, OCR and the shelf", ScreenCapture));
         grid.Children.Add(Tile(Glyphs.Lock, "Clean keyboard", "Lock all keys for 60 s (Ctrl+Esc unlocks)", () => LockKeyboard()));
         grid.Children.Add(TerminalTile());
+
+        // Keep the everyday coding actions together so they are one click away from the notch.
+        var coding = new StackPanel { Margin = new Thickness(0, 8, 0, 12) };
+        coding.Children.Add(Text("Developer desk", "Title", 15));
+        var codingHint = Text("Terminal, AI usage and your local coding logs", "Caption");
+        codingHint.Margin = new Thickness(0, 2, 0, 8);
+        coding.Children.Add(codingHint);
+
+        var devGrid = new UniformGrid { Columns = 2 };
+        devGrid.Children.Add(Tile(Glyphs.Robot, "AI usage", "Claude Code Â· Codex Â· Copilot", () => Notch.Shell.OpenTab("ai")));
+        devGrid.Children.Add(Tile(Glyphs.Code, "Developer settings", "Hooks, local API and agents", () => Notch.Shell.ShowSettings("Developer")));
+        devGrid.Children.Add(Tile(Glyphs.Folder, "Codex home", "Open local Codex data", () => OpenDeveloperFolder(
+            SettingsStore.Current.AiUsage.CodexDir, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex"))));
+        devGrid.Children.Add(Tile(Glyphs.Folder, "Claude projects", "Open local Claude Code logs", () => OpenDeveloperFolder(
+            SettingsStore.Current.AiUsage.ClaudeDir, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude", "projects"))));
+        coding.Children.Add(devGrid);
 
         var keystroke = Switch("Keystroke HUD (show keypresses for demos)", SettingsStore.Current.Huds.KeystrokeHud, v =>
         {
@@ -117,11 +134,24 @@ public sealed class ToolsModule : NotchModule
             }, "A normal window has the usual minimise and close buttons");
 
         var stack = new StackPanel();
+        stack.Children.Add(coding);
         stack.Children.Add(grid);
         stack.Children.Add(keystroke);
         stack.Children.Add(snap);
         stack.Children.Add(terminalWindow);
         return Scroll(stack);
+    }
+
+    private static void OpenDeveloperFolder(string configuredPath, string fallbackPath)
+    {
+        var path = Environment.ExpandEnvironmentVariables(string.IsNullOrWhiteSpace(configuredPath) ? fallbackPath : configuredPath);
+        if (!Directory.Exists(path))
+        {
+            Notch.Hub.Notify(Glyphs.Folder, "Folder not found", path, Ui.Orange, IslandPriority.Normal, 3);
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
     }
 
     /// <summary>Terminal tile: the tile toggles show/hide; a close button appears while it's running.</summary>
@@ -144,7 +174,7 @@ public sealed class ToolsModule : NotchModule
             title.Text = !running ? "Terminal" : Terminal.IsShown ? "Hide terminal" : "Show terminal";
             desc.Text = !running
                 ? (SettingsStore.Current.Behavior.TerminalStyle == "Window" ? "Open Windows Terminal" : "Drop-down Windows Terminal from the top edge")
-                : "Click to " + (Terminal.IsShown ? "hide" : "bring it back") + " · ✕ closes it";
+                : "Click to " + (Terminal.IsShown ? "hide" : "bring it back") + " Â· âœ• closes it";
         }
         Terminal.Changed += () => Ui.Post(Refresh);
         SettingsStore.Changed += Refresh;
@@ -222,7 +252,7 @@ internal sealed class EyedropperSession
     private void Update()
     {
         if (!Native.GetCursorPos(out var p) || _loupe == null) return;
-        const int r = 5; // 11×11 pixels magnified
+        const int r = 5; // 11Ã—11 pixels magnified
         using var bmp = new System.Drawing.Bitmap(r * 2 + 1, r * 2 + 1);
         using (var g = System.Drawing.Graphics.FromImage(bmp))
             g.CopyFromScreen(p.X - r, p.Y - r, 0, 0, bmp.Size);
@@ -273,7 +303,7 @@ internal sealed class EyedropperSession
             Key = "eyedropper",
             Glyph = Glyphs.Color,
             Title = hex,
-            Message = $"rgb({c.R}, {c.G}, {c.B}) · copied",
+            Message = $"rgb({c.R}, {c.G}, {c.B}) Â· copied",
             Accent = new SolidColorBrush(c),
             Duration = TimeSpan.FromSeconds(4),
             Actions = { new IslandAction("Copy RGB", () => Notch.Clipboard.SetTextSilently($"rgb({c.R}, {c.G}, {c.B})")) },
@@ -282,3 +312,4 @@ internal sealed class EyedropperSession
 
     [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr h);
 }
+
