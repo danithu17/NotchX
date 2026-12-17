@@ -23,3 +23,16 @@ New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
 if ($LASTEXITCODE -ne 0) {
     throw "Inno Setup failed with exit code $LASTEXITCODE."
 }
+
+$coreSetup = Join-Path $outputDir 'NotchX-CoreSetup.exe'
+if (-not (Test-Path $coreSetup)) {
+    throw "Inno Setup did not create the core installer at $coreSetup."
+}
+
+$bootstrapper = Join-Path $PSScriptRoot 'bootstrapper\NotchX.Setup.csproj'
+& dotnet publish $bootstrapper -c Release -r win-x64 --self-contained true `
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+    "-p:CoreSetupExe=$coreSetup" -o $outputDir
+if ($LASTEXITCODE -ne 0) {
+    throw "Silent setup launcher publish failed with exit code $LASTEXITCODE."
+}
