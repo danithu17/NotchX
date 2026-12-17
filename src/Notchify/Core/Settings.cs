@@ -158,6 +158,10 @@ public sealed class AppearanceSettings
 
 public sealed class BehaviorSettings
 {
+    /// <summary>First-run choices saved locally in settings.json.</summary>
+    public bool FirstRunCompleted { get; set; }
+    public string UserName { get; set; } = "";
+    public bool EnableDragDrop { get; set; } = true;
     public bool HoverToOpen { get; set; } = true;
     public int HoverDelayMs { get; set; } = 180;
     public bool AutoCollapse { get; set; } = true;

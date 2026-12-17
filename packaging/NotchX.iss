@@ -16,6 +16,9 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64
 WizardStyle=modern
+SilentInstall=silent
+DisableWelcomePage=yes
+DisableFinishedPage=yes
 SetupIconFile=..\src\Notchify\Assets\NotchX.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 OutputDir=installer-out
@@ -30,3 +33,6 @@ Source: "..\publish\win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesu
 
 [Icons]
 Name: "{autoprograms}\NotchX"; Filename: "{app}\{#AppExeName}"
+
+[Run]
+Filename: "{app}\\{#AppExeName}"; Flags: nowait

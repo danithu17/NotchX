@@ -36,6 +36,7 @@ public partial class NotchWindow : Window, INotchShell
     private bool _peeking;
     private readonly GlassBackdrop _glass = new();
     private bool _glassActive;
+    private bool _firstRunActive;
     private Brush _collapsedBrush = Brushes.Black;
     private Brush _panelBrush = Brushes.Black;
     private bool? _pinnedBeforeEdit;
@@ -75,6 +76,7 @@ public partial class NotchWindow : Window, INotchShell
         Notch.Battery.PropertyChanged += (_, _) => UpdateHeader();
         Notch.KeepAwake.PropertyChanged += (_, _) => CaffeineToggle.IsChecked = Notch.KeepAwake.IsActive;
         SettingsStore.Changed += ApplySettings;
+        FirstRun.Completed += CompleteFirstRun;
     }
 
     // ---------------- Window plumbing ----------------
@@ -303,6 +305,41 @@ public partial class NotchWindow : Window, INotchShell
 
     public bool IsExpanded => _state == NotchState.Expanded;
 
+    public void StartFirstRunIfNeeded()
+    {
+        if (SettingsStore.Current.Behavior.FirstRunCompleted || _firstRunActive) return;
+        _firstRunActive = true;
+        _scripted = true; // keep the setup capsule open while the user types and chooses options
+        _tab = "home";
+        Header.Visibility = Visibility.Collapsed;
+        TabContent.Visibility = Visibility.Collapsed;
+        FirstRunLayer.Visibility = Visibility.Visible;
+        _state = NotchState.Expanded;
+        PillHost.Visibility = Visibility.Visible;
+        ShowLayer(ExpandedLayer);
+        RefreshSize(animate: true);
+        Activate();
+    }
+
+    private void CompleteFirstRun(string name, bool launchAtStartup, bool clipboardHistory, bool dragDrop)
+    {
+        var behavior = SettingsStore.Current.Behavior;
+        behavior.UserName = name;
+        behavior.StartWithWindows = launchAtStartup;
+        behavior.EnableDragDrop = dragDrop;
+        behavior.FirstRunCompleted = true;
+        Notch.Modules.SetEnabled("clipboard", clipboardHistory);
+        SettingsStore.NotifyChanged();
+
+        FirstRunLayer.Visibility = Visibility.Collapsed;
+        Header.Visibility = Visibility.Visible;
+        TabContent.Visibility = Visibility.Visible;
+        _firstRunActive = false;
+        _scripted = false;
+        ShowTab("home");
+        GoCollapsed(animate: true);
+    }
+
     public bool KeepOpen
     {
         get => PinToggle.IsChecked == true;
@@ -433,8 +470,8 @@ public partial class NotchWindow : Window, INotchShell
         switch (_state)
         {
             case NotchState.Expanded:
-                w = a.ExpandedWidth;
-                h = a.ExpandedHeight + _headerExtra;
+                w = _firstRunActive ? 480 : a.ExpandedWidth;
+                h = _firstRunActive ? 220 : a.ExpandedHeight + _headerExtra;
                 break;
             case NotchState.Island:
                 w = Math.Max(a.CollapsedWidth + 120, 380) * (IslandLayer.Content is Island { Progress: not null } ? SettingsStore.Current.Huds.HudScale : 1);
@@ -474,10 +511,12 @@ public partial class NotchWindow : Window, INotchShell
         }
         var speed = Math.Max(0.25, a.AnimationSpeed);
         var growing = h > Pill.ActualHeight + 1;
-        IEasingFunction ease = growing
-            ? new BackEase { Amplitude = 0.28, EasingMode = EasingMode.EaseOut } // a little overshoot feels springy
-            : new CubicEase { EasingMode = EasingMode.EaseOut };
-        var dur = TimeSpan.FromMilliseconds((growing ? 420 : 300) / speed);
+        IEasingFunction ease = _firstRunActive
+            ? new CubicEase { EasingMode = EasingMode.EaseOut }
+            : growing
+                ? new BackEase { Amplitude = 0.28, EasingMode = EasingMode.EaseOut } // a little overshoot feels springy
+                : new CubicEase { EasingMode = EasingMode.EaseOut };
+        var dur = TimeSpan.FromMilliseconds((_firstRunActive ? 220 : growing ? 420 : 300) / speed);
         Pill.BeginAnimation(WidthProperty, new DoubleAnimation(w, dur) { EasingFunction = ease });
         Pill.BeginAnimation(HeightProperty, new DoubleAnimation(h, dur) { EasingFunction = ease });
     }
@@ -789,6 +828,7 @@ public partial class NotchWindow : Window, INotchShell
 
     private void Pill_DragEnter(object sender, DragEventArgs e)
     {
+        if (!SettingsStore.Current.Behavior.EnableDragDrop) { e.Effects = DragDropEffects.None; e.Handled = true; return; }
         if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
         if (_state != NotchState.Expanded || (_tab != "shelf" && _tab != "launcher" && _tab != "documents")) OpenTab("shelf");
         e.Effects = DragDropEffects.Copy;
@@ -796,6 +836,7 @@ public partial class NotchWindow : Window, INotchShell
 
     private void Pill_Drop(object sender, DragEventArgs e)
     {
+        if (!SettingsStore.Current.Behavior.EnableDragDrop) return;
         if (e.Handled) return;
         if (e.Data.GetData(DataFormats.FileDrop) is string[] files)
         {

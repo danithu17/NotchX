@@ -115,7 +115,9 @@ public sealed class ModuleRegistry
 
     public void StartEnabled()
     {
-        foreach (var m in Enabled) m.StartInternal();
+        // Keep clipboard capture stopped until the first-run choice is made.
+        foreach (var m in Enabled.Where(m => SettingsStore.Current.Behavior.FirstRunCompleted || m.Id != "clipboard"))
+            m.StartInternal();
     }
 
     public void StopAll()

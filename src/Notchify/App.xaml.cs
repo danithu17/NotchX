@@ -65,6 +65,8 @@ public partial class App : Application
         ApplyStartup();
         SettingsStore.Changed += () => { RegisterHotkeys(); ApplyStartup(); UpdateTray(); };
 
+        Dispatcher.BeginInvoke(() => window.StartFirstRunIfNeeded(), DispatcherPriority.ApplicationIdle);
+
         Log.Info($"{AppInfo.Name} {AppInfo.Version} started");
 
         // Developer helper: NotchX.exe --readme-shots <folder> saves fresh screenshots for the README.

@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="clr-namespace:Notchify.Core"
         xmlns:c="clr-namespace:Notchify.Controls"
+        xmlns:views="clr-namespace:Notchify.Views"
         Title="NotchX" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize" ShowActivated="False"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
@@ -179,6 +180,9 @@
                         </Grid>
 
                         <ContentControl x:Name="TabContent" Grid.Row="1" Margin="0,8,0,0" Focusable="False" />
+                        <Grid x:Name="FirstRunLayer" Grid.RowSpan="2" Visibility="Collapsed" IsHitTestVisible="True">
+                            <views:FirstRunView x:Name="FirstRun" />
+                        </Grid>
                     </Grid>
 
                     <!-- Hairline glass rim -->
