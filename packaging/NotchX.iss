@@ -25,15 +25,8 @@ SolidCompression=yes
 CloseApplications=yes
 RestartApplications=no
 
-[Tasks]
-Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
-
 [Files]
 Source: "..\publish\win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\NotchX"; Filename: "{app}\{#AppExeName}"
-Name: "{autodesktop}\NotchX"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
-
-[Run]
-Filename: "{app}\{#AppExeName}"; Description: "Launch NotchX"; Flags: postinstall nowait skipifsilent
