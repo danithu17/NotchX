@@ -11,6 +11,7 @@ AppPublisher={#AppPublisher}
 DefaultDirName={localappdata}\Programs\NotchX
 DefaultGroupName=NotchX
 DisableProgramGroupPage=yes
+DisableDirPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64
