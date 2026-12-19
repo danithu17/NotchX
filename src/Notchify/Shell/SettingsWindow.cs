@@ -949,7 +949,7 @@ public sealed class SettingsWindow : Window
             Slide("Sessions before a long break", 2, 8, () => t.SessionsBeforeLongBreak, v => t.SessionsBeforeLongBreak = (int)v),
             Toggle("Chain sessions automatically", () => t.AutoStartNext, v => t.AutoStartNext = v),
             Toggle("Sound when a session ends", () => t.Sound, v => t.Sound = v),
-            Choice("Timer mascot", new[] { "ðŸ¢", "ðŸ‡", "ðŸ±", "ðŸ¦Š", "ðŸ§", "ðŸš€", "ðŸ…", "" }, () => t.Mascot, v => t.Mascot = v));
+            Choice("Timer mascot", new[] { "\U0001F422", "\U0001F407", "\U0001F431", "\U0001F98A", "\U0001F427", "\U0001F680", "\U0001F345", "" }, () => t.Mascot, v => t.Mascot = v));
     }
 
     // ---------------- Screen Capture ----------------

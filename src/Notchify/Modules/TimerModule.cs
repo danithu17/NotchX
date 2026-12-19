@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Notchify.Core;
 using Notchify.Views;
@@ -204,13 +205,12 @@ public sealed class TimerModule : NotchModule
         var showing = Running || (Phase == TimerPhase.Stopwatch && _accumulated > TimeSpan.Zero) ||
                       (Phase != TimerPhase.Stopwatch && _remainingWhenPaused < _total && _remainingWhenPaused > TimeSpan.Zero);
         if (!showing) { Notch.Hub.Remove("timer"); return; }
-        var mascot = SettingsStore.Current.Timer.Mascot;
         Notch.Hub.Upsert("timer", a =>
         {
             a.Glyph = Phase == TimerPhase.Stopwatch ? Glyphs.Stopwatch : Glyphs.Clock;
-            a.Accent = Phase == TimerPhase.Focus ? Ui.Orange : Phase == TimerPhase.Stopwatch ? Ui.Teal : Ui.Green;
-            // The mascot rides along with the countdown — a deliberately silly touch.
-            a.Text = (string.IsNullOrEmpty(mascot) ? "" : mascot + " ") + Ui.FormatSpan(Remaining) + (Running ? "" : " ❚❚");
+            a.Accent = Brushes.White;
+            a.Detail = $"{Phase} · {(Running ? "Running" : "Paused")}";
+            a.Text = Ui.FormatSpan(Remaining);
             a.Progress = Phase == TimerPhase.Stopwatch ? null : Progress;
             a.Priority = 70;
             a.OpenTab = Id;

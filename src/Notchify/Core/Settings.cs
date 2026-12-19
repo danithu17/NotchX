@@ -312,7 +312,7 @@ public sealed class TimerSettings
     public int SessionsBeforeLongBreak { get; set; } = 4;
     public bool AutoStartNext { get; set; } = true;
     public bool Sound { get; set; } = true;
-    public string Mascot { get; set; } = "ðŸ¢";
+    public string Mascot { get; set; } = "\U0001F422";
 }
 
 public sealed class CalendarSettings
@@ -391,6 +391,7 @@ public static class SettingsStore
         MigrateDynamicIsland(Current);
         MigrateCompactHome(Current);
         MigrateIslandComposition(Current);
+        MigrateTimerMascot(Current);
         SaveNow();
     }
 
@@ -474,6 +475,15 @@ public static class SettingsStore
             && cards[3] is { Type: "bluetooth", Cols: 3, Rows: 2 };
         if (priorDefault) settings.Behavior.HomeCards = DefaultHomeCards();
         settings.SettingsVersion = 5;
+    }
+
+    /// <summary>Repair timer mascot values corrupted by an earlier source encoding issue.</summary>
+    private static void MigrateTimerMascot(AppSettings settings)
+    {
+        if (settings.SettingsVersion >= 6) return;
+        if (settings.Timer.Mascot.StartsWith("\u00F0\u0178", StringComparison.Ordinal))
+            settings.Timer.Mascot = "\U0001F422";
+        settings.SettingsVersion = 6;
     }
 
     public static void NotifyChanged()

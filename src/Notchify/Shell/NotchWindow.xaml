@@ -28,7 +28,7 @@
                                Visibility="{Binding HasImage, Converter={StaticResource NotVis}}" />
                 </Grid>
                 <ContentPresenter Content="{Binding CompactContent}" VerticalAlignment="Center" Margin="6,0,0,0" />
-                <TextBlock Text="{Binding Text}" Foreground="{Binding Accent}" FontSize="12" FontWeight="SemiBold"
+                <TextBlock Text="{Binding Text}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold"
                            VerticalAlignment="Center" Margin="6,0,0,0" MaxWidth="100" TextTrimming="CharacterEllipsis"
                            Visibility="{Binding Text, Converter={StaticResource Vis}}" />
                 <ProgressBar Width="34" Height="3" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Foreground="{Binding Accent}"
