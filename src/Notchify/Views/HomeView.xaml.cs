@@ -192,11 +192,38 @@ public partial class HomeView : UserControl
             var right = _placed[j];
             var overlapStart = Math.Max(left.Row, right.Row);
             var overlapEnd = Math.Min(left.Row + left.Rows, right.Row + right.Rows);
-            if (left.Col + left.Cols != right.Col || overlapEnd <= overlapStart) continue;
-            var divider = new Border { Tag = "layout-divider", Width = 1, Background = new SolidColorBrush(Color.FromArgb(0x20, 255, 255, 255)), IsHitTestVisible = false };
-            divider.Height = Math.Max(24, (overlapEnd - overlapStart) * rowH + (overlapEnd - overlapStart - 1) * Gap - 28);
-            Canvas.SetLeft(divider, (left.Col + left.Cols) * (colW + Gap) - Gap / 2);
-            Canvas.SetTop(divider, overlapStart * (rowH + Gap) + 14);
+            var overlapColStart = Math.Max(left.Col, right.Col);
+            var overlapColEnd = Math.Min(left.Col + left.Cols, right.Col + right.Cols);
+            var divider = new Border { Tag = "layout-divider", Background = new SolidColorBrush(Color.FromArgb(0x20, 255, 255, 255)), IsHitTestVisible = false };
+            if (left.Col + left.Cols == right.Col && overlapEnd > overlapStart)
+            {
+                divider.Width = 1;
+                divider.Height = Math.Max(24, (overlapEnd - overlapStart) * rowH + (overlapEnd - overlapStart - 1) * Gap - 28);
+                Canvas.SetLeft(divider, (left.Col + left.Cols) * (colW + Gap) - Gap / 2);
+                Canvas.SetTop(divider, overlapStart * (rowH + Gap) + 14);
+            }
+            else if (right.Col + right.Cols == left.Col && overlapEnd > overlapStart)
+            {
+                divider.Width = 1;
+                divider.Height = Math.Max(24, (overlapEnd - overlapStart) * rowH + (overlapEnd - overlapStart - 1) * Gap - 28);
+                Canvas.SetLeft(divider, (right.Col + right.Cols) * (colW + Gap) - Gap / 2);
+                Canvas.SetTop(divider, overlapStart * (rowH + Gap) + 14);
+            }
+            else if (left.Row + left.Rows == right.Row && overlapColEnd > overlapColStart)
+            {
+                divider.Height = 1;
+                divider.Width = Math.Max(24, (overlapColEnd - overlapColStart) * colW + (overlapColEnd - overlapColStart - 1) * Gap - 28);
+                Canvas.SetLeft(divider, overlapColStart * (colW + Gap) + 14);
+                Canvas.SetTop(divider, (left.Row + left.Rows) * (rowH + Gap) - Gap / 2);
+            }
+            else if (right.Row + right.Rows == left.Row && overlapColEnd > overlapColStart)
+            {
+                divider.Height = 1;
+                divider.Width = Math.Max(24, (overlapColEnd - overlapColStart) * colW + (overlapColEnd - overlapColStart - 1) * Gap - 28);
+                Canvas.SetLeft(divider, overlapColStart * (colW + Gap) + 14);
+                Canvas.SetTop(divider, (right.Row + right.Rows) * (rowH + Gap) - Gap / 2);
+            }
+            else continue;
             Host.Children.Insert(0, divider);
         }
         Host.Width = width;

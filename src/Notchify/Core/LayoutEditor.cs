@@ -40,14 +40,14 @@ public static class LayoutEditor
     /// <summary>Every card the Home page can show, with its default and minimum size.</summary>
     public static readonly CardInfo[] Catalog =
     {
-        new("clock", "Clock", Glyphs.Clock, "Time and date, with today's weather", 3, 2),
+        new("clock", "Clock", Glyphs.Clock, "Time and date, with today's weather", 4, 2),
         new("weather", "Weather", Glyphs.Sun, "Temperature, conditions and today's high / low", 3, 1),
-        new("nowplaying", "Now Playing", Glyphs.Music, "Album art, track and playback controls", 3, 2, 3, 1),
+        new("nowplaying", "Now Playing", Glyphs.Music, "Album art, track and playback controls", 4, 2, 3, 1),
         new("volume", "Volume & output", Glyphs.Volume, "Volume, mute and the sound output picker", 3, 1),
         new("brightness", "Brightness", Glyphs.Sun, "Screen brightness (built-in panel or monitor over DDC/CI)", 3, 1),
         new("toggles", "Quick toggles", Glyphs.Bolt, "Caffeine, mic mute, capture, eyedropper, palette and lock", 3, 1),
-        new("controls", "Sound & brightness", Glyphs.Volume, "Volume, brightness, output, lock and quick toggles in one card", 3, 2, 3, 2),
-        new("bluetooth", "Bluetooth", Glyphs.Bluetooth, "Paired devices, connection and battery", 3, 2),
+        new("controls", "Sound & brightness", Glyphs.Volume, "Volume, brightness, output, lock and quick toggles in one card", 4, 1, 4, 1),
+        new("bluetooth", "Bluetooth", Glyphs.Bluetooth, "Paired devices, connection and battery", 4, 1, 3, 1),
         new("battery", "Battery", Glyphs.Battery(80, false), "This PC's battery and your devices' batteries", 2, 2),
         new("reminders", "Reminders", Glyphs.Bell, "Add a reminder in plain words and see what's due", 3, 2),
         new("calendar", "Calendar", Glyphs.Calendar, "Your next events", 3, 2),

@@ -121,7 +121,7 @@ public sealed class AppearanceSettings
     public string Style { get; set; } = "Pill";
     public double CollapsedWidth { get; set; } = 126;
     public double CollapsedHeight { get; set; } = 36;
-    public double ExpandedWidth { get; set; } = 760;
+    public double ExpandedWidth { get; set; } = 720;
     public double ExpandedHeight { get; set; } = 280;
     public double CornerRadius { get; set; } = 22;
     public double TopOffset { get; set; } = 0;
@@ -390,6 +390,7 @@ public static class SettingsStore
         MigrateHomeLayout(Current);
         MigrateDynamicIsland(Current);
         MigrateCompactHome(Current);
+        MigrateIslandComposition(Current);
         SaveNow();
     }
 
@@ -458,6 +459,23 @@ public static class SettingsStore
         settings.SettingsVersion = 4;
     }
 
+    /// <summary>Move the original four-column dashboard into a compact three-column island composition.</summary>
+    private static void MigrateIslandComposition(AppSettings settings)
+    {
+        if (settings.SettingsVersion >= 5) return;
+        var a = settings.Appearance;
+        if (a.ExpandedWidth == 760) a.ExpandedWidth = 720;
+        if (a.ExpandedHeight == 280) a.ExpandedHeight = 300;
+        var cards = settings.Behavior.HomeCards;
+        var priorDefault = cards.Count == 4
+            && cards[0] is { Type: "clock", Cols: 3, Rows: 2 }
+            && cards[1] is { Type: "nowplaying", Cols: 3, Rows: 2 }
+            && cards[2] is { Type: "controls", Cols: 3, Rows: 2 }
+            && cards[3] is { Type: "bluetooth", Cols: 3, Rows: 2 };
+        if (priorDefault) settings.Behavior.HomeCards = DefaultHomeCards();
+        settings.SettingsVersion = 5;
+    }
+
     public static void NotifyChanged()
     {
         Changed?.Invoke();
@@ -498,10 +516,10 @@ public static class SettingsStore
 
     public static List<HomeCard> DefaultHomeCards() => new()
     {
-        new() { Type = "clock", Cols = 3, Rows = 2 },
-        new() { Type = "nowplaying", Cols = 3, Rows = 2 },
-        new() { Type = "controls", Cols = 3, Rows = 2 },
-        new() { Type = "bluetooth", Cols = 3, Rows = 2 },
+        new() { Type = "clock", Cols = 4, Rows = 2 },
+        new() { Type = "nowplaying", Cols = 4, Rows = 2 },
+        new() { Type = "controls", Cols = 4, Rows = 1 },
+        new() { Type = "bluetooth", Cols = 4, Rows = 1 },
     };
 }
 
