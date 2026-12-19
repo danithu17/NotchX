@@ -29,11 +29,31 @@
                 </Grid>
                 <ContentPresenter Content="{Binding CompactContent}" VerticalAlignment="Center" Margin="6,0,0,0" />
                 <TextBlock Text="{Binding Text}" Foreground="{Binding Accent}" FontSize="12" FontWeight="SemiBold"
-                           VerticalAlignment="Center" Margin="6,0,0,0" MaxWidth="170" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" Margin="6,0,0,0" MaxWidth="100" TextTrimming="CharacterEllipsis"
                            Visibility="{Binding Text, Converter={StaticResource Vis}}" />
                 <ProgressBar Width="34" Height="3" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Foreground="{Binding Accent}"
                              Margin="6,0,0,0" VerticalAlignment="Center" Visibility="{Binding HasProgress, Converter={StaticResource Vis}}" />
             </StackPanel>
+        </DataTemplate>
+
+        <!-- The second live activity follows Apple's small companion island: icon first, details on demand. -->
+        <DataTemplate x:Key="SecondaryActivityTemplate" DataType="{x:Type core:LiveActivity}">
+            <Grid Width="32" Height="28" Margin="4,0,2,0" Cursor="Hand" ToolTip="{Binding Text}" Tag="{Binding}"
+                  MouseLeftButtonUp="Activity_Click">
+                <Border Background="#1CFFFFFF" BorderBrush="#16FFFFFF" BorderThickness="1" CornerRadius="14" />
+                <Grid Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border CornerRadius="9" Visibility="{Binding HasImage, Converter={StaticResource Vis}}">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding Image}" Stretch="UniformToFill" />
+                        </Border.Background>
+                    </Border>
+                    <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" Foreground="{Binding Accent}" FontSize="12"
+                               Visibility="{Binding HasImage, Converter={StaticResource NotVis}}" />
+                </Grid>
+                <ProgressBar Width="15" Height="2" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
+                             Foreground="{Binding Accent}" VerticalAlignment="Bottom" Margin="0,0,0,3"
+                             Visibility="{Binding HasProgress, Converter={StaticResource Vis}}" />
+            </Grid>
         </DataTemplate>
 
         <!-- A transient island -->
@@ -122,13 +142,18 @@
 
                     <!-- Collapsed: live activities side by side -->
                     <Grid x:Name="CompactLayer">
-                        <ItemsControl x:Name="ActivityStrip" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
+                        <Grid x:Name="ActivityStrip" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter x:Name="PrimaryActivity" VerticalAlignment="Center" />
+                            <Border x:Name="ActivityDivider" Grid.Column="1" Width="1" Height="18" Background="#28FFFFFF"
+                                    Margin="4,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                            <ContentPresenter x:Name="SecondaryActivity" Grid.Column="2" ContentTemplate="{StaticResource SecondaryActivityTemplate}"
+                                              VerticalAlignment="Center" Visibility="Collapsed" />
+                        </Grid>
                     </Grid>
 
                     <!-- Island: transient notification / HUD -->

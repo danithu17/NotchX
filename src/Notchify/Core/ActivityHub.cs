@@ -9,7 +9,7 @@ public enum IslandPriority { Low, Normal, High, Critical }
 
 /// <summary>
 /// A persistent item shown on the collapsed pill (music, running timer, build, download...).
-/// Several can be visible at once; the pill widens to fit and orders them by priority.
+/// The shell displays the two highest-priority items together and keeps the rest available when expanded.
 /// </summary>
 public sealed class LiveActivity : ObservableObject
 {

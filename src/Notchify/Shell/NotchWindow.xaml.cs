@@ -45,7 +45,7 @@ public partial class NotchWindow : Window, INotchShell
     public NotchWindow()
     {
         InitializeComponent();
-        ActivityStrip.ItemsSource = Notch.Hub.Activities;
+        RefreshCompactActivities();
 
         _hoverTimer.Tick += (_, _) => { _hoverTimer.Stop(); OnHoverDwell(); };
         _collapseTimer.Tick += (_, _) => { _collapseTimer.Stop(); TryAutoCollapse(); };
@@ -604,13 +604,28 @@ public partial class NotchWindow : Window, INotchShell
                     if (pe.PropertyName is nameof(LiveActivity.Text) or nameof(LiveActivity.HasImage) or nameof(LiveActivity.HasProgress))
                         NotifyActivityLayoutChanged();
                 };
-        if (_state == NotchState.Collapsed)
-            Dispatcher.BeginInvoke(() => RefreshSize(animate: true), DispatcherPriority.Loaded);
+        Dispatcher.BeginInvoke(() =>
+        {
+            RefreshCompactActivities();
+            if (_state == NotchState.Collapsed) RefreshSize(animate: true);
+        }, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Keep the closed island glanceable: one main activity and one compact companion.</summary>
+    private void RefreshCompactActivities()
+    {
+        var active = Notch.Hub.Activities.Take(2).ToList();
+        PrimaryActivity.Content = active.FirstOrDefault();
+        var hasSecond = active.Count > 1;
+        SecondaryActivity.Content = hasSecond ? active[1] : null;
+        SecondaryActivity.Visibility = hasSecond ? Visibility.Visible : Visibility.Collapsed;
+        ActivityDivider.Visibility = hasSecond ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Activities update their text in place; re-measure the pill now and then.</summary>
     public void NotifyActivityLayoutChanged()
     {
+        RefreshCompactActivities();
         if (_state == NotchState.Collapsed) RefreshSize(animate: true);
     }
 
