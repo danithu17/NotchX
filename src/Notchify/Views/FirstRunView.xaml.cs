@@ -8,10 +8,10 @@ using Notchify.Core;
 
 namespace Notchify.Views;
 
-/// <summary>Four short first-run scenes rendered inside the notch capsule, never in a separate window.</summary>
+/// <summary>An animated Hello followed by four first-run scenes, all rendered inside the notch capsule.</summary>
 public partial class FirstRunView : UserControl
 {
-    private readonly DispatcherTimer _welcomeTimer = new() { Interval = TimeSpan.FromMilliseconds(1500) };
+    private readonly DispatcherTimer _welcomeTimer = new() { Interval = TimeSpan.FromMilliseconds(2600) };
     private readonly DispatcherTimer _finishTimer = new() { Interval = TimeSpan.FromMilliseconds(1050) };
     private UIElement? _activeScene;
     private bool _transitioning;
@@ -41,15 +41,30 @@ public partial class FirstRunView : UserControl
     private void FirstRunView_Loaded(object sender, RoutedEventArgs e)
     {
         Loaded -= FirstRunView_Loaded;
-        var rise = new TranslateTransform(0, 6);
-        WelcomeText.RenderTransform = rise;
-        WelcomeText.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
+        var textWidth = HelloText.ActualWidth;
+        var textHeight = HelloText.ActualHeight;
+        var reveal = new RectangleGeometry(new Rect(0, 0, 0, textHeight));
+        HelloText.Clip = reveal;
+        reveal.BeginAnimation(RectangleGeometry.RectProperty, new RectAnimation(
+            new Rect(0, 0, 0, textHeight), new Rect(0, 0, textWidth, textHeight), TimeSpan.FromMilliseconds(1750))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         });
-        rise.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(220))
+        HelloText.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        });
+        var beam1 = new TranslateTransform(-74, 0);
+        HelloBeam1.RenderTransform = beam1;
+        beam1.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-74, 74, TimeSpan.FromMilliseconds(2600))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
+        });
+        var beam2 = new TranslateTransform(56, 0);
+        HelloBeam2.RenderTransform = beam2;
+        beam2.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(56, -56, TimeSpan.FromMilliseconds(2600))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
         });
         _welcomeTimer.Start();
     }
