@@ -14,14 +14,9 @@
                 <ColumnDefinition x:Name="LyricsColumn" Width="0.9*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Album art with a soft glow in its own colour -->
+            <!-- Crisp album art avoids a large per-pixel blur during capsule resizing. -->
             <Grid Width="150" Height="150" VerticalAlignment="Center" Cursor="Hand" Background="Transparent"
                   MouseLeftButtonUp="Art_Click" ToolTip="{Binding Media.SourceName}" ToolTipService.InitialShowDelay="400">
-                <Border CornerRadius="16" Background="{Binding Media.ArtBrush}" Opacity="0.6" Margin="6">
-                    <Border.Effect>
-                        <BlurEffect Radius="26" />
-                    </Border.Effect>
-                </Border>
                 <Border CornerRadius="16" Background="{Binding Media.ArtBrush}">
                     <Border CornerRadius="16">
                         <Border.Background>

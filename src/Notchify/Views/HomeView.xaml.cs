@@ -113,6 +113,13 @@ public partial class HomeView : UserControl
         try { el = HomeCards.Create(type); }
         catch (Exception ex) { Log.Error($"home card {type}", ex); el = null; }
         if (el == null) return null;
+        if (el is Border surface)
+        {
+            surface.Background = Brushes.Transparent;
+            surface.BorderBrush = Brushes.Transparent;
+            surface.BorderThickness = new Thickness(0);
+            surface.CornerRadius = new CornerRadius(0);
+        }
         FitBox.Wrap(el, type);
         el.Tag = type;
         _cards[type] = el;

@@ -104,17 +104,17 @@
         <Grid x:Name="PillHost" HorizontalAlignment="Center" VerticalAlignment="Top">
             <!-- Soft shadow drawn behind the pill so the pill itself can clip to its rounded shape -->
             <Grid x:Name="ShadowHost" IsHitTestVisible="False">
-                <Border x:Name="Shadow" Background="Black" Opacity="0.55" IsHitTestVisible="False"
+                <Border x:Name="Shadow" Background="Black" Opacity="0.34" IsHitTestVisible="False"
                         Width="{Binding ActualWidth, ElementName=Pill}" Height="{Binding ActualHeight, ElementName=Pill}"
                         CornerRadius="{Binding CornerRadius, ElementName=Pill}" VerticalAlignment="Top">
                     <Border.Effect>
-                        <BlurEffect Radius="18" />
+                        <BlurEffect Radius="12" />
                     </Border.Effect>
                 </Border>
             </Grid>
 
             <Border x:Name="Pill" Background="{DynamicResource NotchBrush}" VerticalAlignment="Top" AllowDrop="True"
-                    Width="190" Height="32" CornerRadius="0,0,16,16">
+                    Width="126" Height="36" CornerRadius="999">
                 <Grid x:Name="PillContent">
                     <!-- Optional background picture for the open notch (Settings › Appearance) -->
                     <Image x:Name="BgImage" Stretch="UniformToFill" IsHitTestVisible="False" Visibility="Collapsed" />
@@ -160,7 +160,7 @@
                                     <TextBlock x:Name="BatteryGlyph" Style="{StaticResource Icon}" FontSize="15" />
                                 </StackPanel>
                                 <!-- Window controls sit together in one glass capsule. -->
-                                <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardStrokeBrush}" BorderThickness="1"
+                                <Border Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
                                         CornerRadius="999" Padding="2" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
                                         <ToggleButton x:Name="CaffeineToggle" Style="{StaticResource IconToggle}" Width="28" Height="28" FontSize="13" Content="&#xE945;" ToolTip="Keep awake" Click="Caffeine_Click" />

@@ -36,6 +36,7 @@ public partial class NotchWindow : Window, INotchShell
     private bool _peeking;
     private readonly GlassBackdrop _glass = new();
     private bool _glassActive;
+    private bool _collapsing;
     private bool _firstRunActive;
     private Brush _collapsedBrush = Brushes.Black;
     private Brush _panelBrush = Brushes.Black;
@@ -58,7 +59,7 @@ public partial class NotchWindow : Window, INotchShell
         Pill.MouseWheel += Pill_MouseWheel;
         Pill.DragEnter += Pill_DragEnter;
         Pill.Drop += Pill_Drop;
-        Pill.SizeChanged += (_, _) => { UpdateClip(); UpdateGlass(); };
+        Pill.SizeChanged += (_, _) => { UpdateMorphRadius(); UpdateClip(); UpdateGlass(); };
         Pill.ContextMenu = new ContextMenu();
         Pill.ContextMenuOpening += Pill_ContextMenuOpening;
         LayoutEditor.Changed += OnLayoutEditChanged;
@@ -286,7 +287,7 @@ public partial class NotchWindow : Window, INotchShell
     /// <summary>Pick the fill for the current state and show or hide the blur behind it.</summary>
     private void UpdateFill()
     {
-        var open = _state != NotchState.Collapsed;
+        var open = _state != NotchState.Collapsed || _collapsing;
         Pill.Background = open ? _panelBrush : _collapsedBrush;
         BgImage.Visibility = open && BgImage.Source != null ? Visibility.Visible : Visibility.Collapsed;
         UpdateClip();
@@ -296,7 +297,7 @@ public partial class NotchWindow : Window, INotchShell
     private void UpdateGlass()
     {
         if (_hwnd == IntPtr.Zero) return;
-        var want = _glassActive && _state != NotchState.Collapsed && PillHost.Visibility == Visibility.Visible && IsVisible;
+        var want = _glassActive && (_state != NotchState.Collapsed || _collapsing) && PillHost.Visibility == Visibility.Visible && IsVisible;
         if (want) _glass.Show(_hwnd, Pill, Pill.CornerRadius);
         else _glass.Hide();
     }
@@ -316,7 +317,7 @@ public partial class NotchWindow : Window, INotchShell
         FirstRunLayer.Visibility = Visibility.Visible;
         _state = NotchState.Expanded;
         PillHost.Visibility = Visibility.Visible;
-        ShowLayer(ExpandedLayer);
+        ShowLayer(ExpandedLayer, delay: 230);
         RefreshSize(animate: true);
         Activate();
     }
@@ -353,12 +354,13 @@ public partial class NotchWindow : Window, INotchShell
     private void ExpandTo(string? tab)
     {
         if (_state == NotchState.Expanded) return;
+        _collapsing = false;
         _peeking = false;
         _state = NotchState.Expanded;
         PillHost.Visibility = Visibility.Visible;
         _tab = tab ?? DefaultTab();
         ShowTab(_tab);
-        ShowLayer(ExpandedLayer);
+        ShowLayer(ExpandedLayer, delay: 230);
         RefreshSize(animate: true);
         UpdateHeader();
         StartLeaveWatch();
@@ -410,7 +412,27 @@ public partial class NotchWindow : Window, INotchShell
     private void GoCollapsed(bool animate)
     {
         _state = NotchState.Collapsed;
-        ShowLayer(CompactLayer);
+        _collapsing = animate && SettingsStore.Current.Appearance.AnimationsEnabled;
+        if (animate && SettingsStore.Current.Appearance.AnimationsEnabled)
+        {
+            Fade(ExpandedLayer, ExpandedLayer.Opacity, 0, 150, 0);
+            Fade(IslandLayer, IslandLayer.Opacity, 0, 150, 0);
+            ShowLayer(CompactLayer, delay: 210, keepOutgoing: true);
+            var finish = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(360 / Math.Max(0.25, SettingsStore.Current.Appearance.AnimationSpeed)) };
+            finish.Tick += (_, _) =>
+            {
+                finish.Stop();
+                if (_state == NotchState.Collapsed)
+                {
+                    ExpandedLayer.Visibility = Visibility.Collapsed;
+                    IslandLayer.Visibility = Visibility.Collapsed;
+                    _collapsing = false;
+                    UpdateFill();
+                }
+            };
+            finish.Start();
+        }
+        else { _collapsing = false; ShowLayer(CompactLayer); }
         RefreshSize(animate);
         if (_hiddenForFullscreen) PillHost.Visibility = Visibility.Hidden;
     }
@@ -418,23 +440,25 @@ public partial class NotchWindow : Window, INotchShell
     private void GoIsland(Island island)
     {
         if (_state == NotchState.Expanded) return; // the open panel wins; island waits its turn
+        _collapsing = false;
         _state = NotchState.Island;
         PillHost.Visibility = Visibility.Visible;
         IslandLayer.Content = island.CustomContent ?? (object)island;
-        ShowLayer(IslandLayer);
+        ShowLayer(IslandLayer, delay: 180);
         RefreshSize(animate: true);
     }
 
-    private void ShowLayer(UIElement target)
+    private void ShowLayer(UIElement target, int delay = 0, bool keepOutgoing = false)
     {
         foreach (var layer in new UIElement[] { CompactLayer, IslandLayer, ExpandedLayer })
         {
             if (layer == target)
             {
                 layer.Visibility = Visibility.Visible;
-                Fade(layer, 0, 1, 220, 70);
+                layer.Opacity = 0;
+                Fade(layer, 0, 1, 150, delay);
             }
-            else layer.Visibility = Visibility.Collapsed;
+            else if (!keepOutgoing) layer.Visibility = Visibility.Collapsed;
         }
         UpdateFill();
     }
@@ -497,8 +521,7 @@ public partial class NotchWindow : Window, INotchShell
         _targetW = w;
         _targetH = h;
 
-        var radius = _state == NotchState.Collapsed ? Math.Min(a.CornerRadius, h / 2) : a.CornerRadius + 8;
-        Pill.CornerRadius = a.Style == "Pill" ? new CornerRadius(radius) : new CornerRadius(0, 0, radius, radius);
+        UpdateMorphRadius();
         UpdateClip();
         UpdateGlass();
 
@@ -516,9 +539,23 @@ public partial class NotchWindow : Window, INotchShell
             : growing
                 ? new BackEase { Amplitude = 0.28, EasingMode = EasingMode.EaseOut } // a little overshoot feels springy
                 : new CubicEase { EasingMode = EasingMode.EaseOut };
-        var dur = TimeSpan.FromMilliseconds((_firstRunActive ? 220 : growing ? 420 : 300) / speed);
+        var dur = TimeSpan.FromMilliseconds((_firstRunActive ? 300 : growing ? 360 : 340) / speed);
         Pill.BeginAnimation(WidthProperty, new DoubleAnimation(w, dur) { EasingFunction = ease });
         Pill.BeginAnimation(HeightProperty, new DoubleAnimation(h, dur) { EasingFunction = ease });
+    }
+
+    /// <summary>Interpolate the capsule radius as its height grows, keeping one continuous silhouette.</summary>
+    private void UpdateMorphRadius()
+    {
+        var a = SettingsStore.Current.Appearance;
+        var height = Math.Max(1, Pill.ActualHeight > 0 ? Pill.ActualHeight : a.CollapsedHeight);
+        var from = Math.Max(a.CollapsedHeight / 2, 1);
+        var to = Math.Max(32, a.CornerRadius + 18);
+        var range = Math.Max(1, _targetH - a.CollapsedHeight);
+        var t = Math.Clamp((height - a.CollapsedHeight) / range, 0, 1);
+        t = t * t * (3 - 2 * t);
+        var radius = Math.Min(height / 2, from + (to - from) * t);
+        Pill.CornerRadius = a.Style == "Pill" ? new CornerRadius(radius) : new CornerRadius(0, 0, radius, radius);
     }
 
     private void UpdateClip()
@@ -543,7 +580,7 @@ public partial class NotchWindow : Window, INotchShell
         geo.Freeze();
         PillContent.Clip = geo;
         // Over glass the shadow must stay outside the pill, or it darkens the frosted area.
-        ShadowHost.Clip = _glassActive && _state != NotchState.Collapsed
+        ShadowHost.Clip = _glassActive && (_state != NotchState.Collapsed || _collapsing)
             ? new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(-80, -80, w + 160, h + 160)), geo)
             : null;
     }
