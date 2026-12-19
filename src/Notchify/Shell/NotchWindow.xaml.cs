@@ -1285,6 +1285,7 @@ public partial class NotchWindow : Window, INotchShell
         var module = Notch.Modules.Get(id);
         if (module == null || !module.HasTab) return;
         _tab = id;
+        UpdateHeader();
         SettingsStore.Current.Behavior.LastTab = id;
         if (!_views.TryGetValue(id, out var view))
         {
@@ -1324,7 +1325,8 @@ public partial class NotchWindow : Window, INotchShell
     private void UpdateHeader()
     {
         var clock = SettingsStore.Current.Clock;
-        ClockText.Visibility = clock.ShowInHeader ? Visibility.Visible : Visibility.Collapsed;
+        // Home already owns the large clock; avoid repeating the same time in its header.
+        ClockText.Visibility = clock.ShowInHeader && _tab != "home" ? Visibility.Visible : Visibility.Collapsed;
         ClockText.Text = ClockFormat.Header(DateTime.Now);
         if (_clockTimer.Interval != ClockFormat.TickInterval) _clockTimer.Interval = ClockFormat.TickInterval;
         var bat = Notch.Battery;

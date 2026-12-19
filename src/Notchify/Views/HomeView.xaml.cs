@@ -19,7 +19,7 @@ namespace Notchify.Views;
 public partial class HomeView : UserControl
 {
     private const string DragFormat = "notchify/card";
-    private const double Gap = 12;
+    private const double Gap = 8;
 
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _bluetooth = new() { Interval = TimeSpan.FromSeconds(20) };
@@ -170,6 +170,8 @@ public partial class HomeView : UserControl
         var width = Scroller.ActualWidth;
         var height = Scroller.ActualHeight;
         if (width <= 0 || height <= 0) return;
+        foreach (var divider in Host.Children.OfType<FrameworkElement>().Where(e => Equals(e.Tag, "layout-divider")).ToList())
+            Host.Children.Remove(divider);
         var rowsUsed = _placed.Count == 0 ? 0 : _placed.Max(p => p.Row + p.Rows);
         // Leave room for a scrollbar when the cards need more than two rows.
         if (rowsUsed > 2) width -= 8;
@@ -181,6 +183,21 @@ public partial class HomeView : UserControl
             Canvas.SetTop(el, row * (rowH + Gap));
             el.Width = Math.Max(10, cols * colW + (cols - 1) * Gap);
             el.Height = Math.Max(10, rows * rowH + (rows - 1) * Gap);
+        }
+        // Hairline separators make the widgets read as one composed surface without boxing them in.
+        for (var i = 0; i < _placed.Count; i++)
+        for (var j = i + 1; j < _placed.Count; j++)
+        {
+            var left = _placed[i];
+            var right = _placed[j];
+            var overlapStart = Math.Max(left.Row, right.Row);
+            var overlapEnd = Math.Min(left.Row + left.Rows, right.Row + right.Rows);
+            if (left.Col + left.Cols != right.Col || overlapEnd <= overlapStart) continue;
+            var divider = new Border { Tag = "layout-divider", Width = 1, Background = new SolidColorBrush(Color.FromArgb(0x20, 255, 255, 255)), IsHitTestVisible = false };
+            divider.Height = Math.Max(24, (overlapEnd - overlapStart) * rowH + (overlapEnd - overlapStart - 1) * Gap - 28);
+            Canvas.SetLeft(divider, (left.Col + left.Cols) * (colW + Gap) - Gap / 2);
+            Canvas.SetTop(divider, overlapStart * (rowH + Gap) + 14);
+            Host.Children.Insert(0, divider);
         }
         Host.Width = width;
         Host.Height = rowsUsed == 0 ? 0 : rowsUsed * rowH + (rowsUsed - 1) * Gap;

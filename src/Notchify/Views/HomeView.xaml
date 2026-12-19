@@ -114,9 +114,9 @@
                             <TextBlock Grid.Column="2" Style="{StaticResource Caption}" Text="{Binding Audio.Volume, StringFormat={}{0:0}}" TextAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                     </Grid>
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding Media.HasSession, Converter={StaticResource NotVis}}">
-                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8D6;" FontSize="24" Foreground="{DynamicResource FaintTextBrush}" />
-                        <TextBlock Style="{StaticResource Caption}" Text="Nothing playing" Margin="0,6,0,0" HorizontalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding Media.HasSession, Converter={StaticResource NotVis}}">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8D6;" FontSize="17" Foreground="{DynamicResource FaintTextBrush}" />
+                        <TextBlock Style="{StaticResource Caption}" Text="Nothing playing" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Grid>
             </Border>

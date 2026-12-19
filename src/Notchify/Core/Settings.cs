@@ -122,7 +122,7 @@ public sealed class AppearanceSettings
     public double CollapsedWidth { get; set; } = 126;
     public double CollapsedHeight { get; set; } = 36;
     public double ExpandedWidth { get; set; } = 760;
-    public double ExpandedHeight { get; set; } = 340;
+    public double ExpandedHeight { get; set; } = 280;
     public double CornerRadius { get; set; } = 22;
     public double TopOffset { get; set; } = 0;
     public string AccentColor { get; set; } = "#FF0A84FF";
@@ -143,7 +143,7 @@ public sealed class AppearanceSettings
     /// <summary>Scales text and controls inside the notch (0.8â€“1.4).</summary>
     public double UiScale { get; set; } = 1.0;
     /// <summary>Text under the tab icons: "Always", "Selected" (only the open tab) or "Never".</summary>
-    public string TabLabels { get; set; } = "Always";
+    public string TabLabels { get; set; } = "Selected";
     /// <summary>Tabs that don't fit beside the clock: "Wrap" onto more rows (the notch grows to make room) or "Menu" (More â–¾).</summary>
     public string TabOverflow { get; set; } = "Menu";
     /// <summary>Colour of the selected tab's capsule (also the Settings sidebar). Empty = the accent colour.</summary>
@@ -389,6 +389,7 @@ public static class SettingsStore
         MigrateHome(Current.Behavior);
         MigrateHomeLayout(Current);
         MigrateDynamicIsland(Current);
+        MigrateCompactHome(Current);
         SaveNow();
     }
 
@@ -440,6 +441,23 @@ public static class SettingsStore
         settings.SettingsVersion = 3;
     }
 
+    /// <summary>Compact the untouched Home dashboard and reduce tab noise for the island-style shell.</summary>
+    private static void MigrateCompactHome(AppSettings settings)
+    {
+        if (settings.SettingsVersion >= 4) return;
+        var a = settings.Appearance;
+        if (a.ExpandedHeight == 340) a.ExpandedHeight = 280;
+        if (a.TabLabels == "Always") a.TabLabels = "Selected";
+        var cards = settings.Behavior.HomeCards;
+        var previousIslandDefault = cards.Count == 4
+            && cards[0] is { Type: "clock", Cols: 3, Rows: 2 }
+            && cards[1] is { Type: "nowplaying", Cols: 4, Rows: 2 }
+            && cards[2] is { Type: "controls", Cols: 3, Rows: 2 }
+            && cards[3] is { Type: "bluetooth", Cols: 2, Rows: 2 };
+        if (previousIslandDefault) settings.Behavior.HomeCards = DefaultHomeCards();
+        settings.SettingsVersion = 4;
+    }
+
     public static void NotifyChanged()
     {
         Changed?.Invoke();
@@ -481,9 +499,9 @@ public static class SettingsStore
     public static List<HomeCard> DefaultHomeCards() => new()
     {
         new() { Type = "clock", Cols = 3, Rows = 2 },
-        new() { Type = "nowplaying", Cols = 4, Rows = 2 },
+        new() { Type = "nowplaying", Cols = 3, Rows = 2 },
         new() { Type = "controls", Cols = 3, Rows = 2 },
-        new() { Type = "bluetooth", Cols = 2, Rows = 2 },
+        new() { Type = "bluetooth", Cols = 3, Rows = 2 },
     };
 }
 
