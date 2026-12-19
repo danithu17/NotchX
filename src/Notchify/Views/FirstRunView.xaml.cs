@@ -54,18 +54,6 @@ public partial class FirstRunView : UserControl
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
         });
-        var beam1 = new TranslateTransform(-74, 0);
-        HelloBeam1.RenderTransform = beam1;
-        beam1.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-74, 74, TimeSpan.FromMilliseconds(2600))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
-        });
-        var beam2 = new TranslateTransform(56, 0);
-        HelloBeam2.RenderTransform = beam2;
-        beam2.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(56, -56, TimeSpan.FromMilliseconds(2600))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
-        });
         _welcomeTimer.Start();
     }
 

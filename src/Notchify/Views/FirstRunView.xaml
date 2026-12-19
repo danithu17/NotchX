@@ -3,21 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False">
     <UserControl.Resources>
-        <LinearGradientBrush x:Key="HelloBackground" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#FF111747" Offset="0" />
-            <GradientStop Color="#FF06245E" Offset="0.48" />
-            <GradientStop Color="#FF030918" Offset="1" />
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="HelloBeamBrush" StartPoint="0,1" EndPoint="1,0">
-            <GradientStop Color="#003F72FF" Offset="0" />
-            <GradientStop Color="#AA246DFF" Offset="0.48" />
-            <GradientStop Color="#0063D9FF" Offset="1" />
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="HelloBeamBrush2" StartPoint="1,0" EndPoint="0,1">
-            <GradientStop Color="#000B50BD" Offset="0" />
-            <GradientStop Color="#AA123C9A" Offset="0.52" />
-            <GradientStop Color="#006F2DB5" Offset="1" />
-        </LinearGradientBrush>
         <Style x:Key="SetupSwitch" TargetType="ToggleButton">
             <Setter Property="Width" Value="44" />
             <Setter Property="Height" Value="26" />
@@ -46,17 +31,11 @@
         </Style>
     </UserControl.Resources>
     <Grid Margin="-14,-8,-14,-12">
-        <!-- Scene 1 fills the notch silhouette: a blue welcome glow and handwritten reveal. -->
+        <!-- Scene 1 keeps the notch black and reveals only the handwritten greeting. -->
         <Grid x:Name="WelcomeScene" Visibility="Visible" Opacity="1">
-            <Grid Background="{StaticResource HelloBackground}" ClipToBounds="True">
-                <Rectangle x:Name="HelloBeam1" Width="520" Height="158" Fill="{StaticResource HelloBeamBrush}"
-                           Opacity="0.58" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <Rectangle x:Name="HelloBeam2" Width="430" Height="112" Fill="{StaticResource HelloBeamBrush2}"
-                           Opacity="0.42" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <TextBlock x:Name="HelloText" Text="hello" FontFamily="Segoe Script" FontSize="76" FontWeight="Normal"
-                           Foreground="#FFF8FAFF" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Margin="0,-8,0,0" TextOptions.TextRenderingMode="ClearType" />
-            </Grid>
+            <TextBlock x:Name="HelloText" Text="hello" FontFamily="Segoe Script" FontSize="76" FontWeight="Normal"
+                       Foreground="#FFF8FAFF" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Margin="0,-8,0,0" TextOptions.TextRenderingMode="ClearType" />
         </Grid>
 
         <!-- Scene 2: one name field and one focused action. -->
